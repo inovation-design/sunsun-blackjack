@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROYAL FELT BLACKJACK — Online Multiplayer</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Luxury Casino Serif & Crisp Japanese Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --felt-center: #0f5e36;
+      --felt-mid: #094124;
+      --felt-edge: #02170c;
+      --gold-light: #f8e4a4;
+      --gold-main: #d4af37;
+      --gold-dark: #8e6f1e;
+      /* Authentic 2.5 : 3.5 poker card ratio */
+      --card-w: 72px;
+      --card-h: 101px;
+      --dealer-card-w: 80px;
+      --dealer-card-h: 112px;
+    }
+
+    @media (min-width: 640px) {
+      :root {
+        --card-w: 86px;
+        --card-h: 120px;
+        --dealer-card-w: 96px;
+        --dealer-card-h: 134px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      :root {
+        --card-w: 96px;
+        --card-h: 134px;
+        --dealer-card-w: 106px;
+        --dealer-card-h: 148px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090807;
+      font-family: 'Noto Sans JP', sans-serif;
+      color: #f3f0e6;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    .font-casino {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-card {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* =========================================
+       CASINO SHELL, FELT TEXTURE & LIGHTING
+       ========================================= */
+    .casino-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #0a0908;
+      overflow: hidden;
+    }
+
+    .felt-surface {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background:
+        radial-gradient(ellipse 78% 66% at 50% 42%, var(--felt-center) 0%, var(--felt-mid) 50%, var(--felt-edge) 100%);
+      box-shadow: inset 0 0 95px rgba(0, 0, 0, 0.86);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .felt-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .table-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 34%, rgba(255, 248, 220, 0.09) 0%, rgba(255, 248, 220, 0) 62%);
+    }
+
+    /* Top Mahogany Rail */
+    .mahogany-top-rail {
+      position: relative;
+      z-index: 40;
+      background: linear-gradient(180deg, #3c1d0f 0%, #241007 62%, #130703 100%);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 220, 155, 0.16);
+    }
+
+    /* Navigation Tabs */
+    .nav-tab {
+      position: relative;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(245, 236, 210, 0.68);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .nav-tab:hover {
+      color: #fde68a;
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .nav-tab.is-active {
+      color: #1a1304;
+      background: linear-gradient(180deg, #f6dd8d 0%, #d4af37 55%, #a8831c 100%);
+      border-color: #fef0bc;
+      box-shadow: 0 2px 12px rgba(212, 175, 55, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    /* Bottom Stitched Leather Armrest */
+    .leather-bottom-rail {
+      position: relative;
+      z-index: 30;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0) 14%, rgba(0, 0, 0, 0.48) 100%),
+        linear-gradient(180deg, #21201f 0%, #141312 55%, #090808 100%);
+      border-top: 4px solid #3c1c0e;
+      box-shadow:
+        0 -8px 28px rgba(0, 0, 0, 0.85),
+        inset 0 2px 3px rgba(255, 255, 255, 0.08),
+        inset 0 6px 14px rgba(0, 0, 0, 0.62);
+    }
+    .leather-bottom-rail::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+      pointer-events: none;
+    }
+
+    .acrylic-box {
+      background: linear-gradient(135deg, rgba(26, 29, 34, 0.78) 0%, rgba(10, 12, 14, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.62), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+    }
+
+    /* =========================================
+       SEAT CARD & ACTIVE TURN SPOTLIGHT HALO
+       ========================================= */
+    .seat-box {
+      position: relative;
+      border-radius: 18px;
+      padding: 10px 8px 10px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .seat-box.is-me {
+      border-color: rgba(212, 175, 55, 0.42);
+      background: radial-gradient(circle at 50% 60%, rgba(212, 175, 55, 0.08), rgba(0, 0, 0, 0.24));
+    }
+
+    .seat-box.is-active-turn {
+      border-color: rgba(250, 224, 130, 0.95);
+      background: radial-gradient(circle at 50% 45%, rgba(245, 200, 70, 0.18), rgba(0, 0, 0, 0.26));
+      box-shadow:
+        0 0 0 2px rgba(248, 228, 164, 0.55),
+        0 0 32px rgba(212, 175, 55, 0.45),
+        inset 0 0 24px rgba(212, 175, 55, 0.18);
+    }
+
+    .seat-box.is-empty {
+      border: 1px dashed rgba(212, 175, 55, 0.2);
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Refined table finish and clearer game-state hierarchy. */
+    .felt-surface {
+      background:
+        radial-gradient(ellipse 76% 58% at 50% 40%, rgba(20, 111, 66, 0.98) 0%, #0b482d 52%, #031b11 100%);
+    }
+    .mahogany-top-rail {
+      background: linear-gradient(180deg, #32170c 0%, #1d0e08 70%, #100805 100%);
+      border-bottom-color: rgba(231, 197, 112, 0.62);
+    }
+    .seat-box {
+      border-color: rgba(231, 197, 112, 0.24);
+      background: linear-gradient(145deg, rgba(7, 25, 17, 0.76), rgba(4, 17, 12, 0.58));
+      box-shadow: inset 0 1px 0 rgba(255, 244, 205, 0.07), 0 10px 28px rgba(0, 0, 0, 0.2);
+    }
+    .seat-box.is-me {
+      border-color: rgba(247, 218, 141, 0.72);
+      background: linear-gradient(145deg, rgba(54, 48, 22, 0.66), rgba(8, 27, 17, 0.82));
+    }
+    .seat-box.is-active-turn {
+      border-color: #f7dc91;
+      box-shadow: 0 0 0 1px rgba(247, 220, 145, 0.55), 0 0 26px rgba(224, 185, 83, 0.3), inset 0 0 22px rgba(224, 185, 83, 0.1);
+    }
+    .score-badge {
+      border-color: rgba(237, 206, 126, 0.68);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    #table-status-banner {
+      border-color: rgba(238, 207, 129, 0.65);
+      background: linear-gradient(180deg, rgba(9, 30, 20, 0.95), rgba(4, 20, 13, 0.96));
+      color: #ffedbd;
+      letter-spacing: 0.015em;
+    }
+    .card-face {
+      border-color: #e0d3b9;
+      box-shadow: inset 0 0 0 1px #fffdf8, inset 0 0 0 3px rgba(140, 118, 78, 0.08), 0 2px 5px rgba(0, 0, 0, 0.24);
+    }
+    .btn-gold, .btn-emerald, .btn-crimson, .btn-casino-action {
+      border-radius: 12px;
+    }
+    .btn-gold { border-color: rgba(255, 239, 188, 0.88); }
+
+    /* Mobile table: keep the player's seat readable and actions reachable. */
+    @media (max-width: 639px) {
+      /* Keep state-driven hidden controls hidden despite mobile layout rules. */
+      #controls-betting.hidden,
+      #controls-playing.hidden,
+      #controls-waiting.hidden,
+      #controls-settlement.hidden {
+        display: none !important;
+      }
+      :root {
+        --card-w: 58px;
+        --card-h: 81px;
+        --dealer-card-w: 66px;
+        --dealer-card-h: 92px;
+      }
+      #view-table {
+        justify-content: space-around;
+        gap: 2px;
+        padding: 4px 0 6px;
+      }
+      #view-table > section:first-of-type {
+        flex: 0 0 auto;
+        margin: 0 auto;
+      }
+      #table-status-banner {
+        max-width: calc(100vw - 24px);
+        border-radius: 14px;
+        line-height: 1.45;
+      }
+      #seat-carousel {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 2px 5px;
+      }
+      #seat-carousel > .seat-box {
+        min-width: 0;
+        min-height: 150px !important;
+        padding: 5px 3px;
+        border-radius: 10px;
+      }
+      #seat-carousel [data-role="points"],
+      #seat-carousel [data-role="bet-amount"] {
+        font-size: 10px;
+      }
+      #seat-carousel [data-role="bet-circle"] {
+        width: 42px;
+        height: 42px;
+      }
+      #seat-carousel [data-role="bet-placeholder"] {
+        font-size: 7px;
+      }
+      #seat-carousel .min-w-\[68px\] {
+        min-width: 0 !important;
+      }
+      #seat-carousel .hand-row {
+        min-height: 68px;
+      }
+      #table-footer {
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+      }
+      #table-footer > div {
+        gap: 6px;
+      }
+      #controls-betting {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      #controls-betting > div:first-child {
+        justify-content: center;
+        gap: 12px;
+      }
+      #controls-betting > div:last-child {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #controls-betting .casino-chip { width: 48px; height: 48px; }
+      #controls-betting button:not(.casino-chip) {
+        min-height: 46px;
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+      #btn-clear, #btn-rebet { grid-column: span 1; }
+      #btn-ready { grid-column: span 2; max-width: none; line-height: 1.15; }
+      #btn-host-start, #btn-rebuy-inline { grid-column: span 2; max-width: none; line-height: 1.15; }
+      #controls-playing button {
+        min-width: 0;
+        min-height: 44px;
+        flex: 1 1 33%;
+        justify-content: center;
+        padding: 6px 3px;
+        white-space: nowrap;
+        writing-mode: horizontal-tb;
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      #controls-playing button span:first-child { white-space: nowrap; }
+      #controls-playing { gap: 5px; }
+      #controls-settlement button {
+        min-height: 46px;
+      }
+      #table-footer .reaction-btn { width: 24px; height: 24px; font-size: 11px; }
+      #table-footer > div > div:last-child { gap: 0; padding: 1px 3px; }
+    }
+
+    /* =========================================
+       STRICTLY CENTERED BETTING CIRCLE
+       ========================================= */
+    .betting-circle {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2px solid rgba(212, 175, 55, 0.62);
+      box-shadow:
+        0 0 0 4px rgba(212, 175, 55, 0.11),
+        inset 0 0 16px rgba(0, 0, 0, 0.5);
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, rgba(0, 0, 0, 0.24) 100%);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .betting-circle {
+        width: 82px;
+        height: 82px;
+      }
+    }
+
+    .betting-circle.active-glow {
+      border-color: rgba(248, 228, 164, 0.94);
+      box-shadow:
+        0 0 0 5px rgba(212, 175, 55, 0.22),
+        0 0 22px rgba(212, 175, 55, 0.34),
+        inset 0 0 16px rgba(212, 175, 55, 0.18);
+    }
+
+    /* Strictly centered absolute layers inside betting circle */
+    .bet-circle-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 4px;
+    }
+
+    .chip-stack-mount {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .empty-seat-circle {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1.5px dashed rgba(212, 175, 55, 0.34);
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.04) 0%, rgba(0, 0, 0, 0.16) 100%);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =========================================
+       ULTRA-REALISTIC PLAYING CARDS (3D FLIP)
+       Bicycle / Kem Grade Linen & Guilloche
+       ========================================= */
+    .hand-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: var(--card-h);
+      perspective: 1200px;
+      padding: 4px 0;
+    }
+
+    .hand-row.dealer-hand-row {
+      min-height: var(--dealer-card-h);
+    }
+
+    .card-slot {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      margin-left: -30px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin 0.3s ease;
+      transform-style: preserve-3d;
+    }
+
+    .dealer-hand-row .card-slot {
+      width: var(--dealer-card-w);
+      height: var(--dealer-card-h);
+      margin-left: -34px;
+    }
+
+    @media (min-width: 640px) {
+      .card-slot {
+        margin-left: -36px;
+      }
+      .dealer-hand-row .card-slot {
+        margin-left: -40px;
+      }
+    }
+
+    .card-slot:first-child,
+    .dealer-hand-row .card-slot:first-child {
+      margin-left: 0;
+    }
+
+    /* Subtle cast shadow onto the card underneath when overlapping */
+    .card-slot:not(:first-child) .card-inner {
+      box-shadow:
+        -5px 2px 10px rgba(0, 0, 0, 0.42),
+        0 2px 3px rgba(0, 0, 0, 0.58),
+        0 10px 22px rgba(0, 0, 0, 0.48),
+        0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    @keyframes dealFromShoe {
+      0% {
+        opacity: 0;
+        transform: translate3d(180px, -140px, 55px) rotateZ(20deg) scale(0.76);
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateZ(var(--card-tilt, 0deg)) scale(1);
+      }
+    }
+
+    .card-dealing {
+      animation: dealFromShoe 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.06) forwards;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.3s cubic-bezier(0.38, 0.04, 0.2, 1), box-shadow 0.22s ease;
+      border-radius: 6px;
+      /* Multi-layer contact + ambient felt shadow */
+      box-shadow:
+        0 1.5px 2.5px rgba(0, 0, 0, 0.62),
+        0 7px 14px rgba(0, 0, 0, 0.46),
+        0 14px 26px rgba(0, 0, 0, 0.32);
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.64),
+        0 9px 18px rgba(0, 0, 0, 0.5),
+        0 16px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    .card-face,
+    .card-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      /* Crisp paper stock base (Warm Ivory / Off-White) */
+      background: linear-gradient(155deg, #fdfbf7 0%, #f9f5ec 52%, #f1eadc 100%);
+      /* Cut paper edge bevel & subtle highlight */
+      border: 1px solid #cfc4ae;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.96),
+        inset 0 1px 2px rgba(255, 255, 255, 0.9),
+        inset 0 -1px 2px rgba(112, 92, 58, 0.16);
+    }
+
+    /* Fine Air-Cushion Linen Emboss Texture (SVG micro-weave) */
+    .card-face::before,
+    .card-back::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.34;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Crect width='3' height='3' fill='%23000000' fill-opacity='0.032'/%3E%3Crect x='3' y='3' width='3' height='3' fill='%23000000' fill-opacity='0.032'/%3E%3Cpath d='M0 0h6M0 3h6M0 0v6M3 0v6' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='0.45'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    /* Soft Diagonal Paper Specular Sheen */
+    .card-face::after,
+    .card-back::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(255, 255, 255, 0.1) 24%,
+        rgba(255, 255, 255, 0) 48%,
+        rgba(0, 0, 0, 0.035) 100%
+      );
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-svg-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-suit-red { color: #b91c22; }
+    .card-suit-black { color: #16181d; }
+
+    /* =========================================
+       CLAY CASINO CHIPS & STACKING
+       ========================================= */
+    .casino-chip {
+      position: relative;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.65),
+        0 2px 0 rgba(0, 0, 0, 0.52),
+        inset 0 2px 3px rgba(255, 255, 255, 0.35),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .casino-chip:hover:not(:disabled) {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow:
+        0 12px 20px rgba(0, 0, 0, 0.72),
+        0 3px 0 rgba(0, 0, 0, 0.5),
+        0 0 14px rgba(212, 175, 55, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    }
+
+    .casino-chip:active:not(:disabled) { transform: translateY(-1px) scale(0.97); }
+    .casino-chip:disabled { opacity: 0.32; cursor: not-allowed; filter: grayscale(0.45); }
+
+    .chip-10 { background: repeating-conic-gradient(from -10deg, #1d4ed8 0deg 22deg, #f8fafc 22deg 36deg, #1d4ed8 36deg 60deg); }
+    .chip-50 { background: repeating-conic-gradient(from -10deg, #b91c1c 0deg 22deg, #fef3c7 22deg 36deg, #b91c1c 36deg 60deg); }
+    .chip-100 { background: repeating-conic-gradient(from -10deg, #18181b 0deg 22deg, #e5c158 22deg 36deg, #18181b 36deg 60deg); }
+    .chip-500 { background: repeating-conic-gradient(from -10deg, #5b21b6 0deg 22deg, #f5d0fe 22deg 36deg, #5b21b6 36deg 60deg); }
+
+    .chip-inner-ring {
+      width: 76%;
+      height: 76%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px dashed rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    .chip-10 .chip-inner-ring { background: radial-gradient(circle at 35% 30%, #2563eb, #1e3a8a); }
+    .chip-50 .chip-inner-ring { background: radial-gradient(circle at 35% 30%, #dc2626, #7f1d1d); }
+    .chip-100 .chip-inner-ring { background: radial-gradient(circle at 35% 30%, #27272a, #09090b); border-color: rgba(212, 175, 55, 0.78); }
+    .chip-500 .chip-inner-ring { background: radial-gradient(circle at 35% 30%, #7c3aed, #3b0764); border-color: rgba(246, 224, 156, 0.78); }
+
+    .chip-medallion {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #e8e2d2);
+      color: #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      line-height: 1;
+    }
+
+    @keyframes chipDropCentered {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) - 18px), 0) scale(1.14);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1);
+      }
+    }
+
+    .stacked-chip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65), 0 5px 8px rgba(0, 0, 0, 0.55);
+      animation: chipDropCentered 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* =========================================
+       LUXURY BUTTONS, BADGES & REACTIONS
+       ========================================= */
+    .btn-gold {
+      background: linear-gradient(180deg, #f3d780 0%, #d4af37 48%, #a6821c 100%);
+      color: #171204;
+      border: 1px solid #fae8ad;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .btn-gold:active:not(:disabled) { transform: translateY(1px); }
+    .btn-gold:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.5); }
+
+    .btn-casino-action {
+      background: linear-gradient(180deg, #2d3138 0%, #191c21 100%);
+      color: #f3f0e6;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-casino-action:hover:not(:disabled) {
+      border-color: rgba(246, 224, 156, 0.85);
+      background: linear-gradient(180deg, #383e47 0%, #20242b 100%);
+      transform: translateY(-1px);
+    }
+    .btn-casino-action:active:not(:disabled) { transform: translateY(1px); }
+    .btn-casino-action:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #15803d 0%, #0f5132 100%);
+      color: #f0fdf4;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-emerald:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      color: #fef2f2;
+      border: 1px solid rgba(252, 165, 165, 0.4);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-crimson:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-crimson:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .score-badge {
+      background: rgba(10, 14, 12, 0.84);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      transition: all 0.25s ease;
+    }
+    .score-badge.is-bj {
+      background: linear-gradient(135deg, rgba(180, 134, 11, 0.95), rgba(112, 78, 8, 0.96));
+      border-color: #fde68a;
+      color: #fffbeb;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.55);
+    }
+    .score-badge.is-bust {
+      background: rgba(127, 29, 29, 0.95);
+      border-color: #fca5a5;
+      color: #fef2f2;
+    }
+
+    @keyframes floatReaction {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
+      18% { opacity: 1; transform: translate(-50%, -10px) scale(1.25); }
+      35% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -44px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.9); }
+    }
+    .reaction-bubble {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      z-index: 40;
+      font-size: 2rem;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+      animation: floatReaction 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translate(-50%, -14px); }
+      14% { opacity: 1; transform: translate(-50%, 0); }
+      86% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -10px); }
+    }
+    .toast-anim { animation: toastSlide 3.2s ease forwards; }
+
+    .luxury-scroll { user-select: text; }
+    .luxury-scroll::-webkit-scrollbar { width: 8px; }
+    .luxury-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
+    .luxury-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.38);
+      border-radius: 999px;
+    }
+    .luxury-scroll::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.62); }
+  </style>
+</head>
+<body>
+  <div class="casino-shell">
+
+    <!-- ===================================================
+         TOP MAHOGANY HEADER BAR
+         =================================================== -->
+    <header class="mahogany-top-rail px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Left: Brand Logo -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-full border border-amber-400/65 bg-gradient-to-br from-amber-300/20 to-amber-900/50 flex items-center justify-center shadow-inner">
+          <span class="font-card text-amber-300 text-base leading-none">♠</span>
+        </div>
+        <div class="leading-tight">
+          <div class="font-casino text-xs sm:text-sm tracking-[0.14em] text-amber-300 font-bold">ROYAL FELT BLACKJACK</div>
+          <div class="text-[10px] text-amber-100/55 hidden sm:block">ONLINE MULTIPLAYER • MAX 3 SEATS</div>
+        </div>
+      </div>
+
+      <!-- Center: Gold Casino Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-amber-500/25 shadow-inner order-3 md:order-2 w-full md:w-auto justify-center" role="tablist">
+        <button id="tab-table" type="button" role="tab" aria-selected="true" class="nav-tab is-active flex-1 md:flex-none flex items-center justify-center gap-1.5">
+          <span>♠</span>
+          <span>テーブル</span>
+        </button>
+        <button id="tab-rules" type="button" role="tab" aria-selected="false" class="nav-tab flex-1 md:flex-none flex items-center justify-center gap-1.5">
+          <span>📖</span>
+          <span>ルール・用語集</span>
+        </button>
+      </nav>
+
+      <!-- Right: Room ID Badge + Copy, Sound Mute, Leave Room -->
+      <div class="flex items-center gap-1.5 sm:gap-2 text-xs order-2 md:order-3">
+        <!-- Room Badge & One-Click Copy (shown when inside a room) -->
+        <div id="header-room-controls" class="hidden items-center gap-1.5">
+          <div class="bg-black/50 border border-emerald-500/40 rounded-lg pl-2.5 pr-1 py-1 flex items-center gap-1.5 shadow-inner">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="header-room-id" class="font-casino font-bold text-emerald-300 tracking-wider text-xs">ROOM: ------</span>
+            <button id="btn-copy-room" type="button" title="招待リンクとルームコードをコピー" class="ml-0.5 px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[10px] font-bold transition active:scale-95">
+              コピー
+            </button>
+          </div>
+          <button id="btn-leave-room" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950/75 hover:bg-rose-900/85 border border-rose-500/40 text-rose-200 text-[11px] font-bold transition active:scale-95">
+            退室
+          </button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" type="button" aria-label="サウンドON/OFF" class="w-8 h-8 rounded-lg bg-black/45 border border-amber-500/35 hover:border-amber-300/75 flex items-center justify-center text-amber-200 transition active:scale-95">
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification Mount -->
+    <div id="toast-container" class="fixed top-20 sm:top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+    <!-- ===================================================
+         VIEW 0: ONLINE MULTIPLAYER LOBBY
+         =================================================== -->
+    <section id="view-lobby" class="felt-surface flex flex-col items-center justify-center px-4 py-6">
+      <div class="felt-grain"></div>
+      <div class="table-spotlight"></div>
+
+      <div class="relative z-10 w-full max-w-2xl rounded-3xl bg-gradient-to-b from-[#171411]/95 to-[#0c0a09]/96 border border-amber-500/40 shadow-2xl p-5 sm:p-8 backdrop-blur-md">
+        <!-- Crest -->
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/15 border border-amber-400/55 mb-2 shadow-inner">
+            <span class="font-card text-2xl text-amber-300">♠</span>
+          </div>
+          <div class="font-casino text-xs tracking-[0.28em] text-amber-400/80">MONTE CARLO PRIVATE LOUNGE</div>
+          <h1 class="text-xl sm:text-2xl font-black text-amber-100 mt-1 tracking-wide">オンライン・ブラックジャック ロビー</h1>
+          <p id="lobby-auth-status" class="text-xs text-emerald-300/80 mt-1">サーバーに接続中...</p>
+        </div>
+
+        <!-- Profile Bar -->
+        <div class="rounded-2xl bg-black/45 border border-amber-500/25 p-4 mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="flex-1">
+              <label for="input-nickname" class="block text-xs font-bold text-amber-200/85 mb-1.5">ニックネーム（テーブルに表示）</label>
+              <input id="input-nickname" type="text" maxlength="12" placeholder="プレイヤー名を入力"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-900/90 border border-amber-500/35 focus:border-amber-300 focus:outline-none text-sm font-bold text-amber-50 placeholder-stone-500" />
+            </div>
+            <div class="flex items-center gap-3 bg-stone-950/70 border border-white/10 rounded-xl px-4 py-2 shrink-0">
+              <div>
+                <div class="text-[10px] text-stone-400">所持ポイント</div>
+                <div class="font-casino text-base font-bold text-amber-300"><span id="lobby-points">1,000</span> <span class="text-[10px] font-sans">円</span></div>
+              </div>
+              <div class="w-px h-7 bg-white/10"></div>
+              <div>
+                <div class="text-[10px] text-stone-400">借金回数</div>
+                <div class="font-casino text-base font-bold text-rose-300"><span id="lobby-rebuys">0</span> <span class="text-[10px] font-sans">回</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-black/30 border border-emerald-500/20 p-3 mb-5">
+          <div class="text-[10px] text-stone-400">共通ポイント（全ゲーム共通）</div>
+          <div id="shared-wallet-balance" class="text-sm font-bold text-emerald-200 mt-1">未接続</div>
+          <button id="shared-wallet-login" type="button" class="mt-2 rounded border border-emerald-300/30 px-3 py-1.5 text-xs text-emerald-100">Googleアカウントを接続</button>
+          <p id="shared-wallet-status" class="text-[10px] text-stone-400 mt-1">読み取り専用。既存ポイントとは別管理です。</p>
+        </div>
+
+        <!-- Firebase project setup for standalone hosting -->
+        <details id="firebase-setup" class="rounded-2xl bg-black/35 border border-white/10 p-4 mb-5">
+          <summary class="cursor-pointer text-xs font-bold text-amber-200">Firebase接続設定（初回のみ）</summary>
+          <ol class="list-decimal list-inside text-[11px] text-stone-300 leading-relaxed mt-3 space-y-1">
+            <li>Firebase Consoleでプロジェクトを作り、ウェブアプリを追加します。</li>
+            <li>Authenticationのログイン方法で「匿名」を有効にします。</li>
+            <li>Firestore Databaseを作成し、下記ルールを公開します。</li>
+            <li>ウェブアプリ設定のJSONを貼って「保存して接続」を押します。</li>
+            <li>このHTMLをFirebase HostingなどでHTTPS公開し、友達にも同じURLを共有します。</li>
+          </ol>
+          <label for="firebase-config-input" class="block text-[10px] text-stone-400 mt-3 mb-1">Firebase web app config（JSON）</label>
+          <textarea id="firebase-config-input" rows="5" spellcheck="false" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+            class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-amber-500/25 focus:border-amber-300 focus:outline-none text-[11px] font-mono text-amber-100 placeholder-stone-600"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="btn-save-firebase-config" type="button" class="btn-gold flex-1 py-2 rounded-lg text-xs font-bold">保存して接続</button>
+            <button id="btn-clear-firebase-config" type="button" class="btn-casino-action px-3 py-2 rounded-lg text-xs">設定削除</button>
+          </div>
+          <p class="text-[10px] text-stone-400 leading-relaxed mt-3">Firestoreの「ルール」に次を設定して公開してください。</p>
+          <pre class="overflow-x-auto rounded-lg bg-stone-950 p-3 mt-1 text-[10px] leading-relaxed text-emerald-200">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/bj_rooms/{roomId} {
+      allow read, write: if request.auth != null;
+    }
+    match /artifacts/{appId}/users/{uid}/profile/stats {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+          <p class="text-[10px] text-stone-400 leading-relaxed mt-2">端末ごとに同じFirebase設定を一度登録します。ルームコードを知る人は参加できるため、信頼できる相手とのプレイに使ってください。HTMLを直接 file:// で開くと通信できない場合があるので、HTTPSで公開したURLから開いてください。</p>
+        </details>
+
+        <!-- Create Room / Join Room Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Host New Room -->
+          <div class="rounded-2xl bg-emerald-950/35 border border-emerald-500/30 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 text-amber-300 font-bold text-sm mb-1">
+                <span>👑</span>
+                <span>新しいルームを作成（ホスト）</span>
+              </div>
+              <p class="text-xs text-stone-300/85 leading-relaxed mb-4">
+                6文字のルームコードを発行して着席します。1人ですぐ遊ぶことも、コードを友達に送って最大3人で同時対戦することもできます。
+              </p>
+            </div>
+            <button id="btn-create-room" type="button" disabled class="btn-gold w-full py-3 rounded-xl font-black text-sm tracking-wider">
+              ルームを作成して着席
+            </button>
+          </div>
+
+          <!-- Join Existing Room -->
+          <div class="rounded-2xl bg-stone-900/60 border border-amber-500/25 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 text-emerald-300 font-bold text-sm mb-1">
+                <span>🚪</span>
+                <span>ルームに参加する</span>
+              </div>
+              <p class="text-xs text-stone-300/85 leading-relaxed mb-3">
+                友達から共有された6文字のルームコードを入力して、同じテーブルに着席します。
+              </p>
+              <input id="input-room-code" type="text" maxlength="6" placeholder="例: A7K9P2"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-amber-500/35 focus:border-amber-300 focus:outline-none font-casino text-center text-base font-bold tracking-[0.28em] uppercase text-amber-200 placeholder-stone-600 mb-3" />
+            </div>
+            <button id="btn-join-room" type="button" disabled class="btn-emerald w-full py-3 rounded-xl font-bold text-sm tracking-wider">
+              テーブルに参加
+            </button>
+          </div>
+        </div>
+
+        <!-- User ID Footer for Discoverability -->
+        <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-400">
+          <span>6デッキ • ナチュラルBJ 2.5倍 • ディーラー全17スタンド</span>
+          <span class="font-mono">ID: <span id="lobby-user-id">接続中...</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         VIEW 1: EMERALD FELT MULTIPLAYER TABLE (3 SEATS)
+         =================================================== -->
+    <main id="view-table" class="hidden felt-surface flex flex-col justify-between items-center px-2.5 sm:px-5 py-2 sm:py-3">
+      <div class="felt-grain"></div>
+      <div class="table-spotlight"></div>
+
+      <!-- Gold Curved Casino Table Markings (SVG) -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none select-none z-0" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <path id="arc-outer-line" d="M 100,165 A 550,260 0 0,0 1100,165" fill="none" />
+          <path id="arc-bj-pays" d="M 165,206 A 485,230 0 0,0 1035,206" fill="none" />
+          <path id="arc-dealer-stands" d="M 235,248 A 410,192 0 0,0 965,248" fill="none" />
+          <path id="arc-inner-line" d="M 195,278 A 450,210 0 0,0 1005,278" fill="none" />
+        </defs>
+        <use href="#arc-outer-line" stroke="rgba(212, 175, 55, 0.22)" stroke-width="2" />
+        <use href="#arc-inner-line" stroke="rgba(212, 175, 55, 0.16)" stroke-width="1.5" stroke-dasharray="6 6" />
+        <text fill="rgba(248, 228, 164, 0.34)" font-family="Cinzel, serif" font-size="30" font-weight="700" letter-spacing="8">
+          <textPath href="#arc-bj-pays" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath>
+        </text>
+        <text fill="rgba(255, 250, 235, 0.25)" font-family="Cinzel, serif" font-size="16" font-weight="600" letter-spacing="5">
+          <textPath href="#arc-dealer-stands" startOffset="50%" text-anchor="middle">DEALER MUST STAND ON ALL 17s</textPath>
+        </text>
+      </svg>
+
+      <!-- Upper-Left: Smoked Acrylic Discard Tray -->
+      <div class="hidden sm:flex flex-col items-center absolute top-3 left-4 z-10 pointer-events-none">
+        <div class="acrylic-box w-16 h-20 rounded-lg p-1.5 flex flex-col justify-end items-center relative overflow-hidden">
+          <div class="text-[8px] font-casino tracking-widest text-stone-400/80 absolute top-1">DISCARD</div>
+          <div id="discard-stack" class="w-11 bg-gradient-to-r from-stone-200 via-stone-100 to-stone-300 border-t-2 border-red-900 rounded-sm transition-all duration-500 shadow" style="height: 2px;"></div>
+        </div>
+        <span id="discard-count-label" class="text-[10px] text-emerald-100/50 mt-1 font-casino">0 USED</span>
+      </div>
+
+      <!-- Upper-Right: Smoked Acrylic 6-Deck Card Shoe -->
+      <div class="hidden sm:flex flex-col items-center absolute top-3 right-4 z-10 pointer-events-none">
+        <div class="acrylic-box w-20 h-20 rounded-lg p-1.5 flex flex-col justify-between items-center relative overflow-hidden">
+          <div class="text-[8px] font-casino tracking-widest text-amber-300/85">6-DECK SHOE</div>
+          <div class="w-14 h-10 rounded bg-gradient-to-b from-red-900 to-red-950 border border-amber-400/50 flex items-center justify-center relative shadow-inner">
+            <div class="absolute inset-x-1 bottom-0 h-1.5 bg-stone-200/80 rounded-b-sm"></div>
+            <span id="shoe-visual-count" class="font-casino text-xs font-bold text-amber-200">312</span>
+          </div>
+        </div>
+        <span class="text-[10px] text-emerald-100/50 mt-1 font-casino">SHOE</span>
+      </div>
+
+      <!-- ===================================================
+           DEALER AREA (TOP CENTER)
+           =================================================== -->
+      <section class="relative z-10 w-full max-w-2xl flex flex-col items-center mt-0.5">
+        <div class="flex items-center gap-2.5 mb-1">
+          <span class="font-casino text-[11px] sm:text-xs tracking-[0.24em] text-amber-200/85 uppercase">CPU Dealer</span>
+          <div id="dealer-score" class="score-badge px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-casino font-bold text-amber-100 min-w-[44px] text-center opacity-0">
+            0
+          </div>
+          <span id="mobile-shoe-pill" class="sm:hidden px-2 py-0.5 rounded-full bg-black/40 border border-white/10 text-[10px] text-emerald-200 font-casino">312枚</span>
+        </div>
+        <div id="dealer-cards" class="hand-row dealer-hand-row"></div>
+      </section>
+
+      <!-- ===================================================
+           CENTER TABLE STATUS BANNER
+           =================================================== -->
+      <div class="relative z-20 my-1 flex items-center justify-center w-full min-h-[34px]">
+        <div id="table-status-banner" class="px-4 sm:px-6 py-1 rounded-full bg-black/55 border border-amber-400/40 backdrop-blur-md text-xs sm:text-sm font-bold text-amber-200 shadow-lg text-center">
+          ベットを置いて「ベット確定」を押してください
+        </div>
+      </div>
+
+      <!-- ===================================================
+           SEMI-CIRCULAR 3-SEAT PLAYER AREA (LEFT / CENTER / RIGHT)
+           =================================================== -->
+      <section id="seat-carousel" class="relative z-10 w-full max-w-6xl grid grid-cols-1 md:grid-cols-3 items-end gap-2.5 sm:gap-4 mb-1">
+
+        <!-- Seat 0 (Left Arc) -->
+        <div id="seat-box-0" class="seat-box is-empty md:-translate-y-4 flex flex-col items-center justify-between min-h-[210px] sm:min-h-[240px]"></div>
+
+        <!-- Seat 1 (Center Arc) -->
+        <div id="seat-box-1" class="seat-box is-empty flex flex-col items-center justify-between min-h-[210px] sm:min-h-[240px]"></div>
+
+        <!-- Seat 2 (Right Arc) -->
+        <div id="seat-box-2" class="seat-box is-empty md:-translate-y-4 flex flex-col items-center justify-between min-h-[210px] sm:min-h-[240px]"></div>
+
+      </section>
+    </main>
+
+    <!-- ===================================================
+         VIEW 2: LUXURY RULES & GLOSSARY GUIDE
+         =================================================== -->
+    <section id="view-rules" class="hidden flex-1 min-h-0 overflow-y-auto luxury-scroll bg-gradient-to-b from-[#0b1610] via-[#09100c] to-[#0a0908] px-4 sm:px-8 py-6">
+      <div class="max-w-4xl mx-auto space-y-6 pb-8">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-500/30 pb-4">
+          <div>
+            <div class="font-casino text-xs tracking-[0.25em] text-amber-400/80">ROYAL FELT CASINO GUIDE</div>
+            <h1 class="text-xl sm:text-2xl font-black text-amber-100 tracking-wide mt-0.5">ブラックジャック ルール・用語集</h1>
+          </div>
+          <button id="btn-back-to-table" type="button" class="btn-gold px-5 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider self-start sm:self-auto">
+            テーブルに戻る
+          </button>
+        </div>
+
+        <!-- 01 Basic Rules -->
+        <div class="rounded-2xl bg-black/45 border border-amber-500/25 p-5 shadow-xl">
+          <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2 mb-3">
+            <span class="font-casino text-amber-400">01</span>
+            <span>基本ルール &amp; カードの数え方</span>
+          </h2>
+          <p class="text-sm text-stone-200 leading-relaxed mb-4">
+            ブラックジャックは、手札の合計点数を <strong class="text-amber-300">「21」</strong> に近づけるゲームです。
+            21を超えない範囲でCPUディーラーより高い合計点数を作れば勝利となり、21を超えると即座に負け（バースト）となります。友達と同じテーブルに最大3人まで着席して同時対戦できます。
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/25 p-3.5 flex items-center gap-3">
+              <div class="w-11 h-14 rounded-md bg-[#f9f6ee] text-stone-900 font-card font-bold text-lg flex flex-col items-center justify-center shadow shrink-0 border border-stone-300">
+                <span>A</span><span class="text-xs leading-none">♠</span>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-amber-200">エース (A)</div>
+                <div class="text-sm font-black text-white mt-0.5">「1」または「11」</div>
+                <div class="text-[11px] text-stone-400 mt-0.5">有利な方を自動判定</div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/25 p-3.5 flex items-center gap-3">
+              <div class="w-11 h-14 rounded-md bg-[#f9f6ee] text-red-700 font-card font-bold text-lg flex flex-col items-center justify-center shadow shrink-0 border border-stone-300">
+                <span>7</span><span class="text-xs leading-none">♥</span>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-amber-200">数札 (2 〜 10)</div>
+                <div class="text-sm font-black text-white mt-0.5">書かれた数字通り</div>
+                <div class="text-[11px] text-stone-400 mt-0.5">2は2点、10は10点</div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/25 p-3.5 flex items-center gap-3">
+              <div class="w-11 h-14 rounded-md bg-[#f9f6ee] text-stone-900 font-card font-bold text-lg flex flex-col items-center justify-center shadow shrink-0 border border-stone-300">
+                <span>K</span><span class="text-xs leading-none">♣</span>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-amber-200">絵札 (J / Q / K)</div>
+                <div class="text-sm font-black text-white mt-0.5">すべて「10」</div>
+                <div class="text-[11px] text-stone-400 mt-0.5">Aと組めば即BJ!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 Payout & 03 House Rules -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-black/45 border border-amber-500/25 p-5 shadow-xl">
+            <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2 mb-3">
+              <span class="font-casino text-amber-400">02</span>
+              <span>配当テーブル</span>
+            </h2>
+            <div class="overflow-hidden rounded-xl border border-amber-500/20">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-amber-950/50 text-amber-200 border-b border-amber-500/25">
+                  <tr>
+                    <th class="py-2.5 px-3 font-bold">結果・役</th>
+                    <th class="py-2.5 px-3 font-bold text-right">配当倍率</th>
+                    <th class="py-2.5 px-3 font-bold text-right">100円賭け時</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10">
+                  <tr class="bg-amber-500/10">
+                    <td class="py-2.5 px-3 font-bold text-amber-300">ナチュラルBJ</td>
+                    <td class="py-2.5 px-3 text-right font-casino font-bold text-amber-300">2.5倍 (3:2)</td>
+                    <td class="py-2.5 px-3 text-right text-amber-200">250 円 (+150)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-emerald-300">通常勝利</td>
+                    <td class="py-2.5 px-3 text-right font-casino font-bold text-emerald-300">2.0倍 (1:1)</td>
+                    <td class="py-2.5 px-3 text-right text-stone-200">200 円 (+100)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-stone-300">プッシュ（引分）</td>
+                    <td class="py-2.5 px-3 text-right font-casino font-bold text-stone-300">1.0倍</td>
+                    <td class="py-2.5 px-3 text-right text-stone-300">100 円 (±0)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-rose-300">敗北 / バースト</td>
+                    <td class="py-2.5 px-3 text-right font-casino font-bold text-rose-300">0倍</td>
+                    <td class="py-2.5 px-3 text-right text-rose-300">0 円 (-100)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-black/45 border border-amber-500/25 p-5 shadow-xl">
+            <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2 mb-3">
+              <span class="font-casino text-amber-400">03</span>
+              <span>ハウスルール</span>
+            </h2>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-stone-200">
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">初期ポイント：</strong>1,000 円 からスタート（アカウントに自動保存）。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">ベット範囲：</strong>最小 10 円 〜 最大 500 円。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">使用デッキ：</strong>6デッキ（312枚）。残52枚未満で自動シャッフル。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">ディーラー挙動：</strong>ソフト17を含むすべての17以上でスタンド。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">破産救済（リバイ）：</strong>残高10 円未満で +1,000 円補充可能（借金回数+1）。</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 04 Glossary -->
+        <div class="rounded-2xl bg-black/45 border border-amber-500/25 p-5 shadow-xl">
+          <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2 mb-4">
+            <span class="font-casino text-amber-400">04</span>
+            <span>ブラックジャック用語集</span>
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-emerald-300 mb-1">ヒット (Hit)</div>
+              <p class="text-stone-300 leading-relaxed">カードをもう1枚追加で引くアクション。21を超えない限り何度でも引けます。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-rose-300 mb-1">スタンド (Stand)</div>
+              <p class="text-stone-300 leading-relaxed">これ以上カードを引かず、現在の手札でディーラーと勝負するアクションです。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-amber-300 mb-1">ダブルダウン (Double Down)</div>
+              <p class="text-stone-300 leading-relaxed">最初の2枚が配られた直後のみ選択可能。賭け金を2倍にし、カードを1枚だけ引いて自動的にスタンドします。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-rose-400 mb-1">バースト (Bust)</div>
+              <p class="text-stone-300 leading-relaxed">手札の合計が22以上になること。即座に負けが確定します。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-amber-300 mb-1">ナチュラルBJ (Natural Blackjack)</div>
+              <p class="text-stone-300 leading-relaxed">初手2枚（Aと10/J/Q/K）で21が完成する最強の役。配当が2.5倍（3:2）になります。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-stone-200 mb-1">プッシュ (Push)</div>
+              <p class="text-stone-300 leading-relaxed">プレイヤーとディーラーの合計点数が同じ引き分けのこと。ベット額はそのまま返却されます。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-emerald-200 mb-1">シュー (Shoe)</div>
+              <p class="text-stone-300 leading-relaxed">複数組のトランプ（本テーブルは6デッキ・312枚）を格納し、1枚ずつ配る専用ケースです。</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
+              <div class="font-bold text-amber-200 mb-1">リバイ (Rebuy)</div>
+              <p class="text-stone-300 leading-relaxed">所持ポイントが10 円未満になった際に +1,000 円 を再補充する救済機能。借金回数が記録されます。</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================
+         BOTTOM PADDED LEATHER ARMREST CONTROL PANEL
+         =================================================== -->
+    <footer id="table-footer" class="hidden leather-bottom-rail px-3 sm:px-5 py-2.5 sm:py-3">
+      <div class="max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5">
+
+        <!-- Left/Main Action Area -->
+        <div class="w-full lg:flex-1 flex items-center justify-center lg:justify-start">
+
+          <!-- BETTING CONTROLS -->
+          <div id="controls-betting" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <button type="button" data-chip="10" class="casino-chip chip-10 w-11 h-11 sm:w-13 sm:h-13" aria-label="10円チップ">
+                <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">10</div></div>
+              </button>
+              <button type="button" data-chip="50" class="casino-chip chip-50 w-11 h-11 sm:w-13 sm:h-13" aria-label="50円チップ">
+                <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">50</div></div>
+              </button>
+              <button type="button" data-chip="100" class="casino-chip chip-100 w-11 h-11 sm:w-13 sm:h-13" aria-label="100円チップ">
+                <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">100</div></div>
+              </button>
+              <button type="button" data-chip="500" class="casino-chip chip-500 w-11 h-11 sm:w-13 sm:h-13" aria-label="500円チップ">
+                <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">500</div></div>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button id="btn-clear" type="button" class="btn-casino-action px-3 py-2 rounded-xl text-xs font-bold">クリア</button>
+              <button id="btn-rebet" type="button" class="btn-casino-action px-3 py-2 rounded-xl text-xs font-bold" disabled>前回同額</button>
+              <button id="btn-ready" type="button" class="btn-gold px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider" disabled>ベット確定 (READY)</button>
+              <button id="btn-host-start" type="button" class="hidden btn-emerald px-4 py-2 rounded-xl text-xs sm:text-sm font-bold tracking-wider">ディール開始</button>
+              <button id="btn-rebuy-inline" type="button" class="hidden btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider">リバイ (+1,000円)</button>
+            </div>
+          </div>
+
+          <!-- PLAYER TURN CONTROLS -->
+          <div id="controls-playing" class="hidden flex items-center justify-center gap-2 sm:gap-3 w-full">
+            <button id="btn-hit" type="button" class="btn-emerald px-5 sm:px-8 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider flex items-center gap-1.5">
+              <span>ヒット</span>
+              <span class="font-casino text-[10px] opacity-75 hidden sm:inline">HIT</span>
+            </button>
+            <button id="btn-stand" type="button" class="btn-crimson px-5 sm:px-8 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider flex items-center gap-1.5">
+              <span>スタンド</span>
+              <span class="font-casino text-[10px] opacity-75 hidden sm:inline">STAND</span>
+            </button>
+            <button id="btn-double" type="button" class="btn-gold px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black tracking-wider flex items-center gap-1.5">
+              <span>ダブルダウン</span>
+              <span class="font-casino text-[10px] opacity-75 hidden sm:inline">2X</span>
+            </button>
+          </div>
+
+          <!-- WAITING FOR OTHER PLAYER / DEALER -->
+          <div id="controls-waiting" class="hidden flex items-center justify-center gap-2 w-full text-xs sm:text-sm text-amber-200/85 font-medium py-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span id="waiting-message">進行中...</span>
+          </div>
+
+          <!-- SETTLEMENT CONTROLS -->
+          <div id="controls-settlement" class="hidden flex items-center justify-center gap-2.5 w-full">
+            <button id="btn-next-round" type="button" class="btn-gold px-6 sm:px-9 py-2.5 rounded-xl text-xs sm:text-sm font-black tracking-widest">
+              次のラウンドへ
+            </button>
+            <span id="non-host-settlement-msg" class="hidden text-xs sm:text-sm text-amber-200/80 font-medium">
+              ホストが次のラウンドを開始するのを待っています…
+            </span>
+          </div>
+
+        </div>
+
+        <!-- Right: Lightweight Real-Time Reaction Bar -->
+        <div class="flex items-center gap-1.5 bg-black/45 border border-amber-500/25 rounded-full px-2.5 py-1 shrink-0">
+          <span class="text-[10px] text-stone-400 hidden sm:inline mr-0.5">リアクション</span>
+          <button type="button" data-reaction="🔥" class="reaction-btn w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 text-base transition flex items-center justify-center" title="熱い！">🔥</button>
+          <button type="button" data-reaction="👏" class="reaction-btn w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 text-base transition flex items-center justify-center" title="ナイス！">👏</button>
+          <button type="button" data-reaction="😱" class="reaction-btn w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 text-base transition flex items-center justify-center" title="うわっ！">😱</button>
+          <button type="button" data-reaction="😎" class="reaction-btn w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 text-base transition flex items-center justify-center" title="余裕！">😎</button>
+        </div>
+
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================
+       FIREBASE MULTIPLAYER ENGINE & CASINO RENDERER
+       =================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { recordSharedAward, observeSharedAccount, migrateLegacyBalance } from "./js/shared-wallet.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS & RULES (FIXED SPECIFICATION)
+    // =========================================================================
+    const RULES = {
+      INITIAL_POINTS: 1000,
+      MIN_BET: 10,
+      MAX_BET: 500,
+      NUM_DECKS: 6,
+      TOTAL_CARDS: 312,
+      RESHUFFLE_THRESHOLD: 52
+    };
+
+    const SUIT_META = {
+      s: { key: 'spades', symbol: '♠', color: 'black' },
+      h: { key: 'hearts', symbol: '♥', color: 'red' },
+      d: { key: 'diamonds', symbol: '♦', color: 'red' },
+      c: { key: 'clubs', symbol: '♣', color: 'black' }
+    };
+    const SUIT_KEYS = ['s', 'h', 'd', 'c'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    // =========================================================================
+    // 2. WEB AUDIO API SYNTHESIZED SOUND ENGINE
+    // =========================================================================
+    class CasinoSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playChip() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [2480, 3850].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq + (Math.random() * 70 - 35), now);
+            gain.gain.setValueAtTime(i === 0 ? 0.08 : 0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          });
+        } catch (_) {}
+      }
+
+      playCardSlide() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const duration = 0.11;
+          const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1450, now);
+          filter.frequency.exponentialRampToValueAtTime(740, now + duration);
+          filter.Q.value = 1.2;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+        } catch (_) {}
+      }
+
+      playWin(isBlackjack = false) {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const notes = isBlackjack ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + i * 0.08;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.45);
+          });
+        } catch (_) {}
+      }
+
+      playBustThud() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(115, now + 0.25);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } catch (_) {}
+      }
+    }
+
+    const sound = new CasinoSoundEngine();
+
+    // =========================================================================
+    // 3. PURE CARD & BLACKJACK UTILITIES
+    // =========================================================================
+    function createShuffledShoe() {
+      const deck = [];
+      let seq = 0;
+      for (let d = 0; d < RULES.NUM_DECKS; d++) {
+        for (const s of SUIT_KEYS) {
+          for (const r of RANKS) {
+            deck.push({ id: `${d}-${s}-${r}-${seq++}`, r, s });
+          }
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function cardValue(rank) {
+      if (rank === 'A') return 11;
+      if (['J', 'Q', 'K'].includes(rank)) return 10;
+      return Number(rank);
+    }
+
+    function evaluateHand(cards) {
+      let total = 0;
+      let aces = 0;
+      for (const c of cards) {
+        total += cardValue(c.r);
+        if (c.r === 'A') aces++;
+      }
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+      }
+      const isSoft = aces > 0 && total <= 21;
+      const isBust = total > 21;
+      const isNaturalBJ = cards.length === 2 && total === 21;
+
+      let display = String(total);
+      if (isNaturalBJ) display = 'BLACKJACK';
+      else if (isBust) display = `BUST (${total})`;
+      else if (isSoft && total < 21) display = `${total - 10}/${total}`;
+
+      return { total, isSoft, isBust, isNaturalBJ, display };
+    }
+
+    function decomposeChips(amount) {
+      const denoms = [500, 100, 50, 10];
+      const chips = [];
+      let rem = amount;
+      for (const d of denoms) {
+        while (rem >= d) {
+          chips.push(d);
+          rem -= d;
+        }
+      }
+      return chips;
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function createEmptySeat(seatIndex) {
+      return {
+        seatIndex,
+        playerId: null,
+        name: '',
+        points: 0,
+        rebuyCount: 0,
+        bet: 0,
+        lastBet: 0,
+        betChips: [],
+        ready: false,
+        hand: [],
+        status: 'EMPTY',
+        payout: 0,
+        netChange: 0,
+        reaction: null
+      };
+    }
+
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    // =========================================================================
+    // 4. FIREBASE INITIALIZATION & GLOBAL STATE
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'blackjack-lounge';
+    const bundledFirebaseConfig = {
+      apiKey: 'AIzaSyDnq7-6LGIiShZlb8nSeZdfI7tQI8kZEjs',
+      authDomain: 'sunsun-66597.firebaseapp.com',
+      projectId: 'sunsun-66597',
+      storageBucket: 'sunsun-66597.firebasestorage.app',
+      messagingSenderId: '13205057009',
+      appId: '1:13205057009:web:275ecdf9aa3c6294736850',
+      measurementId: 'G-NBKEF4F8MT'
+    };
+    function readFirebaseConfig() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) return JSON.parse(__firebase_config);
+        const saved = localStorage.getItem('royal-felt-firebase-config');
+        return saved ? JSON.parse(saved) : bundledFirebaseConfig;
+      } catch (err) {
+        console.error('Firebase config parse error:', err);
+        return null;
+      }
+    }
+    const firebaseConfig = readFirebaseConfig();
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    let currentUser = null;
+    let userProfile = {
+      nickname: `プレイヤー${Math.floor(100 + Math.random() * 900)}`,
+      points: RULES.INITIAL_POINTS,
+      rebuyCount: 0
+    };
+
+    let activeRoomId = null;
+    let activeRoomState = null;
+    let roomUnsubscribe = null;
+    let activeTab = 'table';
+
+    // Local guards to prevent duplicate host loops or audio spam
+    let isDealingLock = false;
+    let dealerLoopRoundKey = null;
+    let lastSettledRoundAudio = 0;
+    let lastEventTs = 0;
+    let reactionTimestampsSeen = [0, 0, 0];
+    let actionBusy = false;
+
+    // DOM Cache
+    const dom = {
+      tabTable: document.getElementById('tab-table'),
+      tabRules: document.getElementById('tab-rules'),
+      btnBackToTable: document.getElementById('btn-back-to-table'),
+      headerRoomControls: document.getElementById('header-room-controls'),
+      headerRoomId: document.getElementById('header-room-id'),
+      btnCopyRoom: document.getElementById('btn-copy-room'),
+      btnLeaveRoom: document.getElementById('btn-leave-room'),
+      btnSound: document.getElementById('btn-sound'),
+      iconSoundOn: document.getElementById('icon-sound-on'),
+      iconSoundOff: document.getElementById('icon-sound-off'),
+      toastContainer: document.getElementById('toast-container'),
+
+      viewLobby: document.getElementById('view-lobby'),
+      viewTable: document.getElementById('view-table'),
+      viewRules: document.getElementById('view-rules'),
+      tableFooter: document.getElementById('table-footer'),
+
+      lobbyAuthStatus: document.getElementById('lobby-auth-status'),
+      firebaseConfigInput: document.getElementById('firebase-config-input'),
+      btnSaveFirebaseConfig: document.getElementById('btn-save-firebase-config'),
+      btnClearFirebaseConfig: document.getElementById('btn-clear-firebase-config'),
+      inputNickname: document.getElementById('input-nickname'),
+      lobbyPoints: document.getElementById('lobby-points'),
+      lobbyRebuys: document.getElementById('lobby-rebuys'),
+      lobbyUserId: document.getElementById('lobby-user-id'),
+      btnCreateRoom: document.getElementById('btn-create-room'),
+      inputRoomCode: document.getElementById('input-room-code'),
+      btnJoinRoom: document.getElementById('btn-join-room'),
+
+      dealerCards: document.getElementById('dealer-cards'),
+      dealerScore: document.getElementById('dealer-score'),
+      shoeVisualCount: document.getElementById('shoe-visual-count'),
+      mobileShoePill: document.getElementById('mobile-shoe-pill'),
+      discardStack: document.getElementById('discard-stack'),
+      discardCountLabel: document.getElementById('discard-count-label'),
+      tableStatusBanner: document.getElementById('table-status-banner'),
+
+      seatBoxes: [
+        document.getElementById('seat-box-0'),
+        document.getElementById('seat-box-1'),
+        document.getElementById('seat-box-2')
+      ],
+
+      controlsBetting: document.getElementById('controls-betting'),
+      controlsPlaying: document.getElementById('controls-playing'),
+      controlsWaiting: document.getElementById('controls-waiting'),
+      waitingMessage: document.getElementById('waiting-message'),
+      controlsSettlement: document.getElementById('controls-settlement'),
+
+      chipButtons: document.querySelectorAll('.casino-chip[data-chip]'),
+      btnClear: document.getElementById('btn-clear'),
+      btnRebet: document.getElementById('btn-rebet'),
+      btnReady: document.getElementById('btn-ready'),
+      btnHostStart: document.getElementById('btn-host-start'),
+      btnRebuyInline: document.getElementById('btn-rebuy-inline'),
+      btnHit: document.getElementById('btn-hit'),
+      btnStand: document.getElementById('btn-stand'),
+      btnDouble: document.getElementById('btn-double'),
+      btnNextRound: document.getElementById('btn-next-round'),
+      nonHostSettlementMsg: document.getElementById('non-host-settlement-msg'),
+      reactionButtons: document.querySelectorAll('.reaction-btn')
+    };
+
+    function showToast(message) {
+      const el = document.createElement('div');
+      el.className = 'toast-anim px-4 py-2 rounded-full bg-stone-950/92 border border-amber-400/55 text-amber-200 text-xs sm:text-sm font-medium shadow-xl whitespace-nowrap';
+      el.textContent = message;
+      dom.toastContainer.innerHTML = '';
+      dom.toastContainer.appendChild(el);
+    }
+
+    function getRoomRef(roomId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'bj_rooms', roomId);
+    }
+
+    function getProfileRef(uid) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'profile', 'stats');
+    }
+
+    // =========================================================================
+    // 5. AUTHENTICATION & USER PROFILE PERSISTENCE
+    // =========================================================================
+    async function initFirebaseAndAuth() {
+      try {
+        if (!firebaseConfig) {
+          dom.lobbyAuthStatus.textContent = 'Firebase設定が必要です。「Firebase接続設定」から登録してください。';
+          dom.lobbyAuthStatus.className = 'text-xs text-rose-400 mt-1';
+          const saved = localStorage.getItem('royal-felt-firebase-config');
+          if (saved) dom.firebaseConfigInput.value = saved;
+          document.getElementById('firebase-setup').open = true;
+          return;
+        }
+        dom.firebaseConfigInput.value = JSON.stringify(firebaseConfig, null, 2);
+
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before any Firestore query
+        if (initialAuthToken) {
+          await signInWithCustomToken(auth, initialAuthToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('認証に失敗しました');
+
+        dom.lobbyUserId.textContent = currentUser.uid;
+        dom.lobbyAuthStatus.textContent = 'オンライン接続完了 — ルーム作成または参加が可能です';
+
+        // Load or create private user profile
+        const profSnap = await getDoc(getProfileRef(currentUser.uid));
+        if (profSnap.exists()) {
+          const data = profSnap.data();
+          userProfile.nickname = data.nickname || userProfile.nickname;
+          userProfile.points = typeof data.points === 'number' ? data.points : RULES.INITIAL_POINTS;
+          userProfile.rebuyCount = typeof data.rebuyCount === 'number' ? data.rebuyCount : 0;
+        } else {
+          await setDoc(getProfileRef(currentUser.uid), {
+            nickname: userProfile.nickname,
+            points: userProfile.points,
+            rebuyCount: userProfile.rebuyCount,
+            updatedAt: Date.now()
+          });
+        }
+        observeSharedAccount((account) => {
+          if (!account || !Number.isSafeInteger(userProfile.points) || userProfile.points <= 0) return;
+          migrateLegacyBalance(account.uid, 'migration_blackjack_v1', userProfile.points, 'blackjack')
+            .catch((error) => console.warn('Blackjack points migration failed:', error));
+        });
+
+        dom.inputNickname.value = userProfile.nickname;
+        dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
+        dom.lobbyRebuys.textContent = userProfile.rebuyCount;
+
+        // Check URL parameter ?room=XXXXXX
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = params.get('room');
+        if (urlRoom) {
+          dom.inputRoomCode.value = urlRoom.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        }
+
+        dom.btnCreateRoom.disabled = false;
+        dom.btnJoinRoom.disabled = false;
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        const reason = err.code === 'auth/operation-not-allowed'
+          ? 'Firebase Consoleで匿名認証を有効にしてください。'
+          : err.code === 'permission-denied'
+            ? 'Firestoreのセキュリティルールを確認してください。'
+            : `接続エラー: ${err.code || err.message || '設定を確認してください'}`;
+        dom.lobbyAuthStatus.textContent = reason;
+        dom.lobbyAuthStatus.className = 'text-xs text-rose-400 mt-1';
+      }
+    }
+
+    async function saveUserProfile(updates) {
+      if (!currentUser || !db) return;
+      userProfile = { ...userProfile, ...updates };
+      dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
+      dom.lobbyRebuys.textContent = userProfile.rebuyCount;
+      try {
+        await setDoc(getProfileRef(currentUser.uid), {
+          nickname: userProfile.nickname,
+          points: userProfile.points,
+          rebuyCount: userProfile.rebuyCount,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Profile save error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 6. VIEW & TAB NAVIGATION
+    // =========================================================================
+    function updateViewVisibility() {
+      const inRoom = Boolean(activeRoomId);
+      const isRules = activeTab === 'rules';
+
+      dom.tabTable.classList.toggle('is-active', !isRules);
+      dom.tabRules.classList.toggle('is-active', isRules);
+      dom.tabTable.setAttribute('aria-selected', String(!isRules));
+      dom.tabRules.setAttribute('aria-selected', String(isRules));
+
+      dom.viewRules.classList.toggle('hidden', !isRules);
+      dom.viewLobby.classList.toggle('hidden', isRules || inRoom);
+      dom.viewTable.classList.toggle('hidden', isRules || !inRoom);
+      dom.tableFooter.classList.toggle('hidden', isRules || !inRoom);
+
+      dom.headerRoomControls.classList.toggle('hidden', !inRoom);
+      dom.headerRoomControls.classList.toggle('flex', inRoom);
+      if (inRoom) {
+        dom.headerRoomId.textContent = `ROOM: ${activeRoomId}`;
+      }
+    }
+
+    // =========================================================================
+    // 7. ROOM CREATION, JOINING & LEAVE (WITH HOST MIGRATION)
+    // =========================================================================
+    async function createRoom() {
+      if (!currentUser || actionBusy) return;
+      actionBusy = true;
+      dom.btnCreateRoom.disabled = true;
+
+      try {
+        const nick = dom.inputNickname.value.trim() || userProfile.nickname;
+        await saveUserProfile({ nickname: nick });
+
+        const roomId = generateRoomCode();
+        const seats = [createEmptySeat(0), createEmptySeat(1), createEmptySeat(2)];
+        // Seat host in Center Seat (index 1) so solo play is naturally centered
+        seats[1] = {
+          ...seats[1],
+          playerId: currentUser.uid,
+          name: nick,
+          points: userProfile.points,
+          rebuyCount: userProfile.rebuyCount,
+          status: 'BETTING'
+        };
+
+        const initialRoom = {
+          roomId,
+          hostId: currentUser.uid,
+          phase: 'BETTING',
+          roundNumber: 1,
+          shoe: createShuffledShoe(),
+          discardedCount: 0,
+          activeSeatIndex: -1,
+          dealer: { hand: [], holeRevealed: false },
+          seats,
+          lastEvent: { type: 'CREATED', message: `${nick} がルームを作成しました`, ts: Date.now() },
+          updatedAt: Date.now()
+        };
+
+        await setDoc(getRoomRef(roomId), initialRoom);
+        subscribeToRoom(roomId);
+        showToast(`ルーム ${roomId} を作成しました！`);
+      } catch (err) {
+        console.error('Create room error:', err);
+        showToast('ルーム作成に失敗しました');
+      } finally {
+        actionBusy = false;
+        dom.btnCreateRoom.disabled = false;
+      }
+    }
+
+    async function joinRoom() {
+      if (!currentUser || actionBusy) return;
+      const roomId = dom.inputRoomCode.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (roomId.length !== 6) {
+        showToast('6文字のルームコードを入力してください');
+        return;
+      }
+
+      actionBusy = true;
+      dom.btnJoinRoom.disabled = true;
+
+      try {
+        const nick = dom.inputNickname.value.trim() || userProfile.nickname;
+        await saveUserProfile({ nickname: nick });
+
+        const roomRef = getRoomRef(roomId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) throw new Error('NOT_FOUND');
+
+          const room = snap.data();
+          const seats = room.seats.map((s) => ({ ...s }));
+
+          // Check if already seated
+          const existingIdx = seats.findIndex((s) => s.playerId === currentUser.uid);
+          if (existingIdx !== -1) {
+            seats[existingIdx].name = nick;
+          } else {
+            // Prefer Seat 0 (Left), then Seat 2 (Right), then Seat 1 (Center)
+            const order = [0, 2, 1];
+            const openIdx = order.find((idx) => !seats[idx].playerId);
+            if (openIdx === undefined) throw new Error('ROOM_FULL');
+
+            seats[openIdx] = {
+              ...createEmptySeat(openIdx),
+              playerId: currentUser.uid,
+              name: nick,
+              points: userProfile.points,
+              rebuyCount: userProfile.rebuyCount,
+              status: room.phase === 'BETTING' ? 'BETTING' : 'WAITING'
+            };
+          }
+
+          // If host is missing, claim host
+          const hostPresent = seats.some((s) => s.playerId === room.hostId);
+          const nextHostId = hostPresent ? room.hostId : currentUser.uid;
+
+          tx.update(roomRef, {
+            seats,
+            hostId: nextHostId,
+            lastEvent: { type: 'JOIN', message: `${nick} がテーブルに着席しました`, ts: Date.now() },
+            updatedAt: Date.now()
+          });
+        });
+
+        subscribeToRoom(roomId);
+        showToast(`ルーム ${roomId} に参加しました！`);
+      } catch (err) {
+        console.error('Join room error:', err);
+        if (err.message === 'NOT_FOUND') showToast('ルームが見つかりません。コードを確認してください。');
+        else if (err.message === 'ROOM_FULL') showToast('このテーブルは満席（3名）です。');
+        else showToast('参加に失敗しました');
+      } finally {
+        actionBusy = false;
+        dom.btnJoinRoom.disabled = false;
+      }
+    }
+
+    async function leaveRoom() {
+      if (!currentUser || !activeRoomId) return;
+      const leavingRoomId = activeRoomId;
+
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+
+      try {
+        const roomRef = getRoomRef(leavingRoomId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+
+          const room = snap.data();
+          const seats = room.seats.map((s) => ({ ...s }));
+          const myIdx = seats.findIndex((s) => s.playerId === currentUser.uid);
+          if (myIdx === -1) return;
+
+          const myName = seats[myIdx].name;
+          seats[myIdx] = createEmptySeat(myIdx);
+
+          const remaining = seats.filter((s) => Boolean(s.playerId));
+          const updates = {
+            seats,
+            lastEvent: { type: 'LEAVE', message: `${myName} が退室しました`, ts: Date.now() },
+            updatedAt: Date.now()
+          };
+
+          // Auto Host Migration
+          if (room.hostId === currentUser.uid) {
+            updates.hostId = remaining.length > 0 ? remaining[0].playerId : null;
+          }
+
+          // If leaving player was the active turn player, advance turn so table doesn't stall
+          if (room.phase === 'PLAYER_TURNS' && room.activeSeatIndex === myIdx) {
+            const nextIdx = findNextPlayingSeat(seats, myIdx + 1);
+            if (nextIdx !== -1) {
+              updates.activeSeatIndex = nextIdx;
+            } else {
+              updates.activeSeatIndex = -1;
+              updates.phase = 'DEALER_TURN';
+            }
+          }
+
+          tx.update(roomRef, updates);
+        });
+      } catch (err) {
+        console.error('Leave room error:', err);
+      }
+
+      activeRoomId = null;
+      activeRoomState = null;
+      dealerLoopRoundKey = null;
+      clearTableDomCache();
+      updateViewVisibility();
+      showToast('ロビーに戻りました');
+    }
+
+    function subscribeToRoom(roomId) {
+      if (roomUnsubscribe) roomUnsubscribe();
+      activeRoomId = roomId;
+      activeTab = 'table';
+      clearTableDomCache();
+      updateViewVisibility();
+
+      // Update URL query string gently without reload
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', roomId);
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+
+      roomUnsubscribe = onSnapshot(
+        getRoomRef(roomId),
+        (snap) => {
+          if (!snap.exists()) {
+            showToast('ルームが終了しました');
+            activeRoomId = null;
+            activeRoomState = null;
+            updateViewVisibility();
+            return;
+          }
+          const state = snap.data();
+          handleRoomSnapshot(state);
+        },
+        (error) => {
+          console.error('Room onSnapshot error:', error);
+          showToast('通信エラーが発生しました');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. REAL-TIME SNAPSHOT HANDLER & HOST AUTOMATION
+    // =========================================================================
+    function findNextPlayingSeat(seats, startFrom = 0) {
+      for (let i = startFrom; i < seats.length; i++) {
+        if (seats[i].playerId && seats[i].bet > 0 && seats[i].status === 'PLAYING') {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function handleRoomSnapshot(state) {
+      const prev = activeRoomState;
+      activeRoomState = state;
+
+      // Toast for room events (shuffle, join, leave, rebuy)
+      if (state.lastEvent && state.lastEvent.ts > lastEventTs && state.lastEvent.message) {
+        if (lastEventTs !== 0 && ['SHUFFLE', 'JOIN', 'LEAVE', 'REBUY'].includes(state.lastEvent.type)) {
+          showToast(state.lastEvent.message);
+        }
+        lastEventTs = state.lastEvent.ts;
+      }
+
+      // Sync local user profile points on settlement or rebuy
+      const mySeat = state.seats.find((s) => s.playerId === currentUser?.uid);
+      if (mySeat) {
+        if (state.phase === 'SETTLEMENT' && state.roundNumber !== lastSettledRoundAudio) {
+          lastSettledRoundAudio = state.roundNumber;
+          saveUserProfile({ points: mySeat.points, rebuyCount: mySeat.rebuyCount });
+          const sharedUid = localStorage.getItem('sunsunSharedUid');
+          const sharedDelta = Number(mySeat.netChange) || 0;
+          if (sharedUid && sharedDelta !== 0 && activeRoomCode) {
+            const txId = `blackjack_${activeRoomCode}_${state.roundNumber}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 180);
+            recordSharedAward(sharedUid, txId, sharedDelta, 'blackjack', { roomCode: activeRoomCode, round: state.roundNumber })
+              .catch((error) => showToast(`共通ポイントを記録できませんでした: ${error.message}`));
+          }
+
+          if (mySeat.bet > 0) {
+            if (mySeat.status === 'BLACKJACK') sound.playWin(true);
+            else if (mySeat.status === 'WIN') sound.playWin(false);
+            else if (mySeat.status === 'PUSH') sound.playChip();
+            else sound.playBustThud();
+          }
+        }
+      }
+
+      // Render UI
+      renderTable(state, prev);
+
+      // Host-driven automatic phase transitions
+      const isHost = state.hostId === currentUser?.uid;
+      if (isHost) {
+        // 1. Auto-start when ALL eligible seated players are READY in BETTING phase
+        if (state.phase === 'BETTING' && !isDealingLock) {
+          const occupied = state.seats.filter((s) => Boolean(s.playerId));
+          const eligible = occupied.filter((s) => s.points >= RULES.MIN_BET || s.bet >= RULES.MIN_BET);
+          const allReady = eligible.length > 0 && eligible.every((s) => s.ready && s.bet >= RULES.MIN_BET);
+          if (allReady) {
+            triggerHostDeal();
+          }
+        }
+
+        // 2. Host runs DEALER_TURN sequence
+        if (state.phase === 'DEALER_TURN') {
+          const key = `${state.roomId}-${state.roundNumber}`;
+          if (dealerLoopRoundKey !== key) {
+            dealerLoopRoundKey = key;
+            runHostDealerTurn(state.roundNumber);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. PLAYER ACTIONS (BETTING, HIT, STAND, DOUBLE, REBUY, REACTION)
+    // =========================================================================
+    async function mutateMySeat(mutatorFn) {
+      if (!currentUser || !activeRoomId || actionBusy) return;
+      actionBusy = true;
+      try {
+        const roomRef = getRoomRef(activeRoomId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          const seats = room.seats.map((s) => ({
+            ...s,
+            betChips: [...(s.betChips || [])],
+            hand: [...(s.hand || [])]
+          }));
+          const myIdx = seats.findIndex((s) => s.playerId === currentUser.uid);
+          if (myIdx === -1) return;
+
+          const result = mutatorFn(room, seats, myIdx);
+          if (result === false) return;
+
+          tx.update(roomRef, {
+            ...result,
+            seats,
+            updatedAt: Date.now()
+          });
+        });
+      } catch (err) {
+        console.error('Seat mutation error:', err);
+      } finally {
+        actionBusy = false;
+      }
+    }
+
+    async function placeChip(chipValue) {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'BETTING') return false;
+        const me = seats[myIdx];
+        if (me.ready || me.points < chipValue || me.bet + chipValue > RULES.MAX_BET) return false;
+        me.points -= chipValue;
+        me.bet += chipValue;
+        me.betChips.push(chipValue);
+        return {};
+      });
+    }
+
+    async function removeTopChip() {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'BETTING') return false;
+        const me = seats[myIdx];
+        if (me.ready || me.betChips.length === 0) return false;
+        const removed = me.betChips.pop();
+        me.bet -= removed;
+        me.points += removed;
+        return {};
+      });
+    }
+
+    async function clearBet() {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'BETTING') return false;
+        const me = seats[myIdx];
+        if (me.ready || me.bet === 0) return false;
+        me.points += me.bet;
+        me.bet = 0;
+        me.betChips = [];
+        return {};
+      });
+    }
+
+    async function applyRebet() {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'BETTING') return false;
+        const me = seats[myIdx];
+        if (me.ready || me.bet > 0 || me.lastBet < RULES.MIN_BET) return false;
+        const capped = Math.min(me.lastBet, me.points, RULES.MAX_BET);
+        const valid = Math.floor(capped / 10) * 10;
+        if (valid < RULES.MIN_BET) return false;
+        me.points -= valid;
+        me.bet = valid;
+        me.betChips = decomposeChips(valid);
+        return {};
+      });
+    }
+
+    async function toggleReady() {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'BETTING') return false;
+        const me = seats[myIdx];
+        if (!me.ready && me.bet < RULES.MIN_BET) return false;
+        me.ready = !me.ready;
+        me.status = me.ready ? 'READY' : 'BETTING';
+        return {};
+      });
+    }
+
+    async function executeRebuy() {
+      sound.playChip();
+      let updatedPoints = 0;
+      let updatedRebuys = 0;
+      await mutateMySeat((room, seats, myIdx) => {
+        const me = seats[myIdx];
+        if (me.points >= RULES.MIN_BET && me.bet === 0) return false;
+        me.points += RULES.INITIAL_POINTS;
+        me.rebuyCount += 1;
+        updatedPoints = me.points;
+        updatedRebuys = me.rebuyCount;
+        return {
+          lastEvent: { type: 'REBUY', message: `${me.name} がリバイ (+1,000円 / 借金${me.rebuyCount}回目)`, ts: Date.now() }
+        };
+      });
+      if (updatedRebuys > 0) {
+        await saveUserProfile({ points: updatedPoints, rebuyCount: updatedRebuys });
+      }
+    }
+
+    async function sendReaction(emoji) {
+      if (!currentUser || !activeRoomId) return;
+      try {
+        const roomRef = getRoomRef(activeRoomId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          const seats = room.seats.map((s) => ({ ...s }));
+          const myIdx = seats.findIndex((s) => s.playerId === currentUser.uid);
+          if (myIdx === -1) return;
+          seats[myIdx].reaction = { emoji, ts: Date.now() };
+          tx.update(roomRef, { seats, updatedAt: Date.now() });
+        });
+      } catch (err) {
+        console.error('Reaction error:', err);
+      }
+    }
+
+    // --- Playing Turn Actions (HIT / STAND / DOUBLE DOWN) ---
+    async function playerHit() {
+      sound.playCardSlide();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'PLAYER_TURNS' || room.activeSeatIndex !== myIdx) return false;
+        const me = seats[myIdx];
+        const shoe = [...room.shoe];
+        if (shoe.length === 0) shoe.push(...createShuffledShoe());
+
+        me.hand.push(shoe.pop());
+        const ev = evaluateHand(me.hand);
+
+        const updates = { shoe };
+        if (ev.isBust) {
+          me.status = 'BUST';
+          const nextIdx = findNextPlayingSeat(seats, myIdx + 1);
+          if (nextIdx !== -1) {
+            updates.activeSeatIndex = nextIdx;
+          } else {
+            updates.activeSeatIndex = -1;
+            updates.phase = 'DEALER_TURN';
+          }
+        } else if (ev.total === 21) {
+          me.status = 'STAND';
+          const nextIdx = findNextPlayingSeat(seats, myIdx + 1);
+          if (nextIdx !== -1) {
+            updates.activeSeatIndex = nextIdx;
+          } else {
+            updates.activeSeatIndex = -1;
+            updates.phase = 'DEALER_TURN';
+          }
+        }
+        return updates;
+      });
+    }
+
+    async function playerStand() {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'PLAYER_TURNS' || room.activeSeatIndex !== myIdx) return false;
+        seats[myIdx].status = 'STAND';
+        const nextIdx = findNextPlayingSeat(seats, myIdx + 1);
+        if (nextIdx !== -1) {
+          return { activeSeatIndex: nextIdx };
+        }
+        return { activeSeatIndex: -1, phase: 'DEALER_TURN' };
+      });
+    }
+
+    async function playerDoubleDown() {
+      sound.playChip();
+      await mutateMySeat((room, seats, myIdx) => {
+        if (room.phase !== 'PLAYER_TURNS' || room.activeSeatIndex !== myIdx) return false;
+        const me = seats[myIdx];
+        if (me.hand.length !== 2 || me.points < me.bet) return false;
+
+        const shoe = [...room.shoe];
+        if (shoe.length === 0) shoe.push(...createShuffledShoe());
+
+        const extra = me.bet;
+        me.points -= extra;
+        me.bet += extra;
+        me.betChips = me.betChips.concat(decomposeChips(extra));
+        me.hand.push(shoe.pop());
+
+        const ev = evaluateHand(me.hand);
+        me.status = ev.isBust ? 'BUST' : 'STAND';
+
+        const nextIdx = findNextPlayingSeat(seats, myIdx + 1);
+        if (nextIdx !== -1) {
+          return { shoe, activeSeatIndex: nextIdx };
+        }
+        return { shoe, activeSeatIndex: -1, phase: 'DEALER_TURN' };
+      });
+      sound.playCardSlide();
+    }
+
+    // =========================================================================
+    // 10. HOST GAME FLOW (DEAL, DEALER TURN, SETTLEMENT, NEXT ROUND)
+    // =========================================================================
+    async function triggerHostDeal() {
+      if (!currentUser || !activeRoomId || isDealingLock) return;
+      isDealingLock = true;
+
+      try {
+        await wait(80);
+        const roomRef = getRoomRef(activeRoomId);
+
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          if (room.phase !== 'BETTING' || room.hostId !== currentUser.uid) return;
+
+          const seats = room.seats.map((s) => ({ ...s, hand: [] }));
+          const bettors = seats.filter((s) => s.playerId && s.bet >= RULES.MIN_BET);
+          if (bettors.length === 0) return;
+
+          let shoe = [...(room.shoe || [])];
+          let discardedCount = room.discardedCount || 0;
+          let lastEvent = room.lastEvent;
+
+          if (shoe.length < RULES.RESHUFFLE_THRESHOLD) {
+            shoe = createShuffledShoe();
+            discardedCount = 0;
+            lastEvent = { type: 'SHUFFLE', message: 'シューを再シャッフルしました（6デッキ / 312枚）', ts: Date.now() };
+          }
+
+          const dealerHand = [];
+
+          // Deal 2 rounds in casino order
+          for (let r = 0; r < 2; r++) {
+            for (const s of seats) {
+              if (s.playerId && s.bet >= RULES.MIN_BET) {
+                s.hand.push(shoe.pop());
+              }
+            }
+            dealerHand.push(shoe.pop());
+          }
+
+          const dEval = evaluateHand(dealerHand);
+
+          for (const s of seats) {
+            if (!s.playerId) continue;
+            if (s.bet >= RULES.MIN_BET) {
+              s.lastBet = s.bet;
+              s.payout = 0;
+              s.netChange = 0;
+              const pEval = evaluateHand(s.hand);
+              if (pEval.isNaturalBJ) {
+                s.status = 'BLACKJACK';
+              } else {
+                s.status = 'PLAYING';
+              }
+            } else {
+              s.status = 'WAITING';
+            }
+          }
+
+          // If dealer has Natural BJ, skip straight to DEALER_TURN (reveal & settle)
+          let nextPhase = 'PLAYER_TURNS';
+          let activeSeatIndex = findNextPlayingSeat(seats, 0);
+          if (dEval.isNaturalBJ || activeSeatIndex === -1) {
+            nextPhase = 'DEALER_TURN';
+            activeSeatIndex = -1;
+          }
+
+          tx.update(roomRef, {
+            phase: nextPhase,
+            shoe,
+            discardedCount,
+            activeSeatIndex,
+            dealer: { hand: dealerHand, holeRevealed: false },
+            seats,
+            lastEvent,
+            updatedAt: Date.now()
+          });
+        });
+      } catch (err) {
+        console.error('Host deal error:', err);
+      } finally {
+        isDealingLock = false;
+      }
+    }
+
+    async function runHostDealerTurn(roundNumber) {
+      if (!currentUser || !activeRoomId) return;
+      const roomRef = getRoomRef(activeRoomId);
+
+      try {
+        await wait(150);
+
+        // Step 1: Reveal hole card
+        let shouldDraw = false;
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          if (room.phase !== 'DEALER_TURN' || room.roundNumber !== roundNumber || room.hostId !== currentUser.uid) return;
+
+          const dealer = { ...room.dealer, holeRevealed: true };
+          // Check if any player is standing (not busted and not natural BJ)
+          const anyStanding = room.seats.some((s) => s.playerId && s.bet > 0 && s.status === 'STAND');
+          const dEval = evaluateHand(dealer.hand);
+          shouldDraw = anyStanding && !dEval.isNaturalBJ && dEval.total < 17;
+
+          tx.update(roomRef, { dealer, updatedAt: Date.now() });
+        });
+
+        // Step 2: Dealer draws one card every ~700ms until total >= 17 (stands on all 17s)
+        while (shouldDraw) {
+          await wait(250);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) { shouldDraw = false; return; }
+            const room = snap.data();
+            if (room.phase !== 'DEALER_TURN' || room.roundNumber !== roundNumber || room.hostId !== currentUser.uid) {
+              shouldDraw = false;
+              return;
+            }
+
+            const shoe = [...room.shoe];
+            if (shoe.length === 0) shoe.push(...createShuffledShoe());
+            const dealerHand = [...room.dealer.hand, shoe.pop()];
+            const dEval = evaluateHand(dealerHand);
+            shouldDraw = dEval.total < 17;
+
+            tx.update(roomRef, {
+              shoe,
+              dealer: { hand: dealerHand, holeRevealed: true },
+              updatedAt: Date.now()
+            });
+          });
+        }
+
+        await wait(150);
+
+        // Step 3: Settle all seats & compute payouts
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          if (room.phase !== 'DEALER_TURN' || room.roundNumber !== roundNumber || room.hostId !== currentUser.uid) return;
+
+          const dEval = evaluateHand(room.dealer.hand);
+          const seats = room.seats.map((s) => {
+            if (!s.playerId || s.bet < RULES.MIN_BET) return s;
+
+            const seat = { ...s };
+            const pEval = evaluateHand(seat.hand);
+            let payout = 0;
+            let status = 'LOSE';
+
+            if (pEval.isBust) {
+              status = 'BUST';
+              payout = 0;
+            } else if (pEval.isNaturalBJ && !dEval.isNaturalBJ) {
+              status = 'BLACKJACK';
+              payout = Math.round(seat.bet * 2.5);
+            } else if (dEval.isNaturalBJ && !pEval.isNaturalBJ) {
+              status = 'LOSE';
+              payout = 0;
+            } else if (dEval.isBust || pEval.total > dEval.total) {
+              status = 'WIN';
+              payout = seat.bet * 2;
+            } else if (pEval.total === dEval.total) {
+              status = 'PUSH';
+              payout = seat.bet;
+            } else {
+              status = 'LOSE';
+              payout = 0;
+            }
+
+            seat.status = status;
+            seat.payout = payout;
+            seat.netChange = payout - seat.bet;
+            seat.points += payout;
+            return seat;
+          });
+
+          tx.update(roomRef, {
+            phase: 'SETTLEMENT',
+            seats,
+            updatedAt: Date.now()
+          });
+        });
+      } catch (err) {
+        console.error('Dealer turn error:', err);
+      }
+    }
+
+    async function hostNextRound() {
+      if (!currentUser || !activeRoomId || actionBusy) return;
+      actionBusy = true;
+      try {
+        const roomRef = getRoomRef(activeRoomId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          if (room.phase !== 'SETTLEMENT' || room.hostId !== currentUser.uid) return;
+
+          let used = room.dealer.hand.length;
+          const seats = room.seats.map((s) => {
+            if (!s.playerId) return createEmptySeat(s.seatIndex);
+            used += (s.hand || []).length;
+            return {
+              ...s,
+              bet: 0,
+              betChips: [],
+              ready: false,
+              hand: [],
+              status: 'BETTING',
+              payout: 0,
+              netChange: 0
+            };
+          });
+
+          tx.update(roomRef, {
+            phase: 'BETTING',
+            roundNumber: (room.roundNumber || 1) + 1,
+            discardedCount: (room.discardedCount || 0) + used,
+            activeSeatIndex: -1,
+            dealer: { hand: [], holeRevealed: false },
+            seats,
+            updatedAt: Date.now()
+          });
+        });
+      } catch (err) {
+        console.error('Next round error:', err);
+      } finally {
+        actionBusy = false;
+      }
+    }
+
+    // =========================================================================
+    // 11. DOM CARD & TABLE RENDERER (DIFF-BASED TO PRESERVE 3D ANIMATIONS)
+    // =========================================================================
+    let renderedDealerIds = [];
+    let renderedSeatCardIds = [[], [], []];
+    let renderedSeatChipCounts = [0, 0, 0];
+
+    function clearTableDomCache() {
+      renderedDealerIds = [];
+      renderedSeatCardIds = [[], [], []];
+      renderedSeatChipCounts = [0, 0, 0];
+      dom.dealerCards.innerHTML = '';
+      dom.seatBoxes.forEach((box) => { box.innerHTML = ''; box.dataset.occupied = ''; });
+    }
+
+    // Authentic Casino Ink Colors & Vector Suit Paths (centered at 0,0 within ~[-12..12])
+    const CASINO_INK = {
+      red: '#b91c22',
+      black: '#16181d',
+      gold: '#c59b27',
+      goldDark: '#8c6912',
+      navy: '#1a2744',
+      cream: '#fdfbf7'
+    };
+
+    function getSuitVectorPath(suitKey) {
+      switch (suitKey) {
+        case 's': // Classic sculpted Spade
+          return 'M 0,-13.5 C -2.8,-9 -11.5,-3.2 -11.5,3.2 C -11.5,7.4 -8.2,9.8 -4.8,9.8 C -2.8,9.8 -1.4,8.9 -0.7,7.7 C -0.9,10.2 -2.2,12 -4.6,13.5 L 4.6,13.5 C 2.2,12 0.9,10.2 0.7,7.7 C 1.4,8.9 2.8,9.8 4.8,9.8 C 8.2,9.8 11.5,7.4 11.5,3.2 C 11.5,-3.2 2.8,-9 0,-13.5 Z';
+        case 'h': // Classic sculpted Heart
+          return 'M 0,13.2 C -3,9.2 -12,3.4 -12,-3.8 C -12,-8.6 -8.4,-12 -4.4,-12 C -2,-12 -0.6,-10.6 0,-8.8 C 0.6,-10.6 2,-12 4.4,-12 C 8.4,-12 12,-8.6 12,-3.8 C 12,3.4 3,9.2 0,13.2 Z';
+        case 'd': // Concave-waisted Casino Diamond
+          return 'M 0,-14 C 2.6,-8.2 6.8,-3.2 11.2,0 C 6.8,3.2 2.6,8.2 0,14 C -2.6,8.2 -6.8,3.2 -11.2,0 C -6.8,-3.2 -2.6,-8.2 0,-14 Z';
+        case 'c': // Classic sculpted Club
+          return 'M 0,-13 C -3.4,-13 -5.8,-10.4 -5.8,-7.2 C -5.8,-5.5 -5,-4 -3.8,-3.1 C -5,-3.6 -6.2,-3.9 -7.4,-3.9 C -10.6,-3.9 -12.8,-1.5 -12.8,1.8 C -12.8,5 -10.3,7.5 -7,7.5 C -4.4,7.5 -2.2,6 -1.1,4 C -1.3,7.4 -2.6,10.8 -5,13.2 L 5,13.2 C 2.6,10.8 1.3,7.4 1.1,4 C 2.2,6 4.4,7.5 7,7.5 C 10.3,7.5 12.8,5 12.8,1.8 C 12.8,-1.5 10.6,-3.9 7.4,-3.9 C 6.2,-3.9 5,-3.6 3.8,-3.1 C 5,-4 5.8,-5.5 5.8,-7.2 C 5.8,-10.4 3.4,-13 0,-13 Z';
+        default:
+          return '';
+      }
+    }
+
+    // Standard Poker Card Pip Coordinates (within 250x350 SVG viewBox)
+    // Tuple format: [x, y, inverted]
+    const PIP_LAYOUTS = {
+      '2': [[125, 70, false], [125, 280, true]],
+      '3': [[125, 70, false], [125, 175, false], [125, 280, true]],
+      '4': [[82, 70, false], [168, 70, false], [82, 280, true], [168, 280, true]],
+      '5': [[82, 70, false], [168, 70, false], [125, 175, false], [82, 280, true], [168, 280, true]],
+      '6': [[82, 70, false], [168, 70, false], [82, 175, false], [168, 175, false], [82, 280, true], [168, 280, true]],
+      '7': [[82, 70, false], [168, 70, false], [125, 122, false], [82, 175, false], [168, 175, false], [82, 280, true], [168, 280, true]],
+      '8': [[82, 70, false], [168, 70, false], [125, 122, false], [82, 175, false], [168, 175, false], [125, 228, true], [82, 280, true], [168, 280, true]],
+      '9': [[82, 66, false], [168, 66, false], [82, 138, false], [168, 138, false], [125, 175, false], [82, 212, true], [168, 212, true], [82, 284, true], [168, 284, true]],
+      '10': [[82, 66, false], [168, 66, false], [125, 102, false], [82, 138, false], [168, 138, false], [82, 212, true], [168, 212, true], [125, 248, true], [82, 284, true], [168, 284, true]]
+    };
+
+    function buildCornerIndexSvg(rank, suitPath, inkColor) {
+      const isTen = rank === '10';
+      const rankFontSize = isTen ? 40 : 43;
+      const rankSpacing = isTen ? '-2.2' : '0';
+      const cornerGroup = `
+        <text x="25" y="42" text-anchor="middle" fill="${inkColor}"
+          font-family="'Playfair Display', Georgia, serif" font-size="${rankFontSize}" font-weight="700"
+          letter-spacing="${rankSpacing}">${rank}</text>
+        <g transform="translate(25, 68) scale(1.12)">
+          <path d="${suitPath}" fill="${inkColor}" />
+        </g>
+      `;
+      return `
+        <g>${cornerGroup}</g>
+        <g transform="rotate(180 125 175)">${cornerGroup}</g>
+      `;
+    }
+
+    function buildAceCenterSvg(suitKey, suitPath, inkColor, uid) {
+      if (suitKey === 's') {
+        // Ornate Casino Ace of Spades Medallion
+        return `
+          <g transform="translate(125, 175)">
+            <!-- Subtle filigree radial halo -->
+            <circle cx="0" cy="-2" r="64" fill="none" stroke="${CASINO_INK.gold}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.65" />
+            <circle cx="0" cy="-2" r="56" fill="none" stroke="${CASINO_INK.black}" stroke-width="0.6" opacity="0.22" />
+            <!-- Laurel / Scroll accents -->
+            <path d="M -46,24 C -58,4 -54,-24 -32,-44 M 46,24 C 58,4 54,-24 32,-44" fill="none" stroke="${CASINO_INK.gold}" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
+            <path d="M -38,34 C -18,46 18,46 38,34" fill="none" stroke="${CASINO_INK.gold}" stroke-width="1.4" stroke-linecap="round" />
+            <!-- Outer Grand Spade -->
+            <g transform="scale(3.65)">
+              <path d="${suitPath}" fill="${CASINO_INK.black}" />
+            </g>
+            <!-- Inner Gold Trim Spade -->
+            <g transform="translate(0, -1) scale(2.85)">
+              <path d="${suitPath}" fill="none" stroke="${CASINO_INK.gold}" stroke-width="0.65" />
+            </g>
+            <!-- Inner Ornamental Filigree -->
+            <circle cx="0" cy="4" r="14" fill="none" stroke="#f5e3a3" stroke-width="1.1" />
+            <path d="M 0,-18 L 6,2 L 0,14 L -6,2 Z" fill="${CASINO_INK.gold}" opacity="0.92" />
+            <circle cx="0" cy="4" r="4" fill="${CASINO_INK.black}" stroke="#f5e3a3" stroke-width="0.9" />
+            <!-- Classic Banner Ribbon -->
+            <rect x="-44" y="54" width="88" height="16" rx="3" fill="${CASINO_INK.cream}" stroke="${CASINO_INK.gold}" stroke-width="1.1" />
+            <text x="0" y="65.5" text-anchor="middle" fill="${CASINO_INK.black}" font-family="'Cinzel', serif" font-size="8.5" font-weight="700" letter-spacing="2.2">ROYAL FELT</text>
+          </g>
+        `;
+      }
+
+      // Classic Regal Ace for Hearts, Diamonds, Clubs
+      return `
+        <g transform="translate(125, 175)">
+          <circle cx="0" cy="0" r="48" fill="none" stroke="${CASINO_INK.gold}" stroke-width="0.8" opacity="0.4" />
+          <g transform="scale(3.15)">
+            <path d="${suitPath}" fill="${inkColor}" />
+          </g>
+          <g transform="scale(2.35)">
+            <path d="${suitPath}" fill="none" stroke="${CASINO_INK.cream}" stroke-width="0.55" opacity="0.45" />
+          </g>
+        </g>
+      `;
+    }
+
+    function buildCourtCardSvg(rank, suitKey, suitPath, inkColor, uid) {
+      const accentPrimary = inkColor === CASINO_INK.red ? CASINO_INK.navy : CASINO_INK.red;
+      const accentGold = CASINO_INK.gold;
+
+      // Distinct royal emblem per court rank (King: Crown & Crossed Swords, Queen: Tiara & Rose, Jack: Plumed Helm & Halberd)
+      let emblemHalf = '';
+      if (rank === 'K') {
+        emblemHalf = `
+          <!-- Crossed Royal Swords behind crest -->
+          <path d="M 92,148 L 158,82 M 158,148 L 92,82" stroke="${accentGold}" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+          <path d="M 96,138 L 106,148 M 154,138 L 144,148" stroke="${accentPrimary}" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Royal Mantle Arch -->
+          <path d="M 68,166 C 68,128 92,110 125,110 C 158,110 182,128 182,166 Z" fill="${accentPrimary}" opacity="0.92" stroke="${accentGold}" stroke-width="1.5" />
+          <path d="M 86,166 C 86,138 102,126 125,126 C 148,126 164,138 164,166 Z" fill="${inkColor}" opacity="0.92" />
+          <!-- 5-Point Sovereign Crown -->
+          <path d="M 92,102 L 88,72 L 105,86 L 116,64 L 125,82 L 134,64 L 145,86 L 162,72 L 158,102 Z" fill="${accentGold}" stroke="${CASINO_INK.goldDark}" stroke-width="1.4" stroke-linejoin="round" />
+          <rect x="92" y="100" width="66" height="8" rx="2" fill="${accentPrimary}" stroke="${accentGold}" stroke-width="1.2" />
+          <circle cx="106" cy="104" r="2.2" fill="${CASINO_INK.cream}" />
+          <circle cx="125" cy="104" r="2.6" fill="${CASINO_INK.red}" />
+          <circle cx="144" cy="104" r="2.2" fill="${CASINO_INK.cream}" />
+          <!-- Suit Crest on Chest -->
+          <g transform="translate(125, 146) scale(1.15)">
+            <path d="${suitPath}" fill="${CASINO_INK.cream}" stroke="${accentGold}" stroke-width="0.9" />
+          </g>
+        `;
+      } else if (rank === 'Q') {
+        emblemHalf = `
+          <!-- Floral Botanical Flourishes -->
+          <path d="M 82,152 C 74,124 88,96 108,86 M 168,152 C 176,124 162,96 142,86" fill="none" stroke="${accentGold}" stroke-width="1.8" stroke-linecap="round" />
+          <!-- Velvet Gown Arch -->
+          <path d="M 74,166 C 78,126 98,112 125,112 C 152,112 172,126 176,166 Z" fill="${inkColor}" opacity="0.9" stroke="${accentGold}" stroke-width="1.5" />
+          <path d="M 96,166 L 125,122 L 154,166 Z" fill="${accentPrimary}" opacity="0.92" stroke="${accentGold}" stroke-width="1.1" />
+          <!-- Delicate Queen Tiara -->
+          <path d="M 96,102 C 102,82 114,72 125,64 C 136,72 148,82 154,102 Z" fill="none" stroke="${accentGold}" stroke-width="2.2" />
+          <path d="M 96,102 L 94,84 L 110,92 L 125,68 L 140,92 L 156,84 L 154,102 Z" fill="${accentGold}" stroke="${CASINO_INK.goldDark}" stroke-width="1.2" />
+          <circle cx="125" cy="64" r="3.5" fill="${CASINO_INK.cream}" stroke="${accentGold}" stroke-width="1" />
+          <!-- Tudor Rose Medallion -->
+          <g transform="translate(125, 142)">
+            <circle cx="0" cy="0" r="13" fill="${CASINO_INK.cream}" stroke="${accentGold}" stroke-width="1.4" />
+            <circle cx="0" cy="-6" r="4.5" fill="${CASINO_INK.red}" opacity="0.9" />
+            <circle cx="6" cy="-2" r="4.5" fill="${CASINO_INK.red}" opacity="0.9" />
+            <circle cx="4" cy="5" r="4.5" fill="${CASINO_INK.red}" opacity="0.9" />
+            <circle cx="-4" cy="5" r="4.5" fill="${CASINO_INK.red}" opacity="0.9" />
+            <circle cx="-6" cy="-2" r="4.5" fill="${CASINO_INK.red}" opacity="0.9" />
+            <circle cx="0" cy="0" r="3.5" fill="${accentGold}" />
+          </g>
+        `;
+      } else {
+        // Jack (Knave): Halberd, Heraldic Shield & Plumed Cap
+        emblemHalf = `
+          <!-- Halberd Polearm -->
+          <line x1="162" y1="62" x2="162" y2="164" stroke="${accentGold}" stroke-width="2.4" />
+          <path d="M 162,70 C 176,74 176,94 162,98 Z" fill="${accentPrimary}" stroke="${accentGold}" stroke-width="1.1" />
+          <!-- Heraldic Tunic & Shield -->
+          <path d="M 76,166 C 78,128 96,112 125,112 C 154,112 172,128 174,166 Z" fill="${accentPrimary}" opacity="0.92" stroke="${accentGold}" stroke-width="1.5" />
+          <path d="M 104,124 L 146,124 L 146,144 C 146,156 125,164 125,164 C 125,164 104,156 104,144 Z" fill="${inkColor}" stroke="${accentGold}" stroke-width="1.4" />
+          <!-- Plumed Cavalier Cap -->
+          <path d="M 94,100 C 96,76 118,68 144,74 C 154,76 158,88 156,100 Z" fill="${inkColor}" stroke="${accentGold}" stroke-width="1.4" />
+          <path d="M 94,96 C 82,82 84,66 106,62" fill="none" stroke="${accentGold}" stroke-width="2.4" stroke-linecap="round" />
+          <rect x="94" y="98" width="62" height="7" rx="2" fill="${accentGold}" />
+          <!-- Suit inside Heraldic Shield -->
+          <g transform="translate(125, 141) scale(0.95)">
+            <path d="${suitPath}" fill="${CASINO_INK.cream}" />
+          </g>
+        `;
+      }
+
+      return `
+        <defs>
+          <pattern id="ct-bg-${uid}" width="12" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 6 L6 0 L12 6 L6 12 Z" fill="none" stroke="${accentGold}" stroke-width="0.45" opacity="0.32" />
+          </pattern>
+          <clipPath id="ct-clip-${uid}">
+            <rect x="52" y="42" width="146" height="266" rx="4" />
+          </clipPath>
+        </defs>
+        <!-- Outer Double Gold/Navy Court Frame -->
+        <rect x="48" y="38" width="154" height="274" rx="5" fill="#faf4e4" stroke="${accentGold}" stroke-width="1.8" />
+        <rect x="52" y="42" width="146" height="266" rx="3" fill="url(#ct-bg-${uid})" stroke="${accentPrimary}" stroke-width="1" />
+        <!-- Double-Headed Symmetrical Court Artwork -->
+        <g clip-path="url(#ct-clip-${uid})">
+          <g>${emblemHalf}</g>
+          <g transform="rotate(180 125 175)">${emblemHalf}</g>
+          <!-- Center Ornate Sash Divider -->
+          <rect x="52" y="168" width="146" height="14" fill="${CASINO_INK.cream}" stroke="${accentGold}" stroke-width="1.1" />
+          <path d="M 52,175 L 198,175" stroke="${accentPrimary}" stroke-width="0.7" stroke-dasharray="4 3" />
+          <circle cx="125" cy="175" r="6" fill="${accentGold}" stroke="${CASINO_INK.cream}" stroke-width="1.2" />
+          <!-- Inner Corner Suit Pips inside Frame -->
+          <g transform="translate(66, 58) scale(0.68)"><path d="${suitPath}" fill="${inkColor}" /></g>
+          <g transform="translate(184, 292) rotate(180) scale(0.68)"><path d="${suitPath}" fill="${inkColor}" /></g>
+        </g>
+      `;
+    }
+
+    function buildCardFrontSvg(card, uid) {
+      const meta = SUIT_META[card.s];
+      const inkColor = meta.color === 'red' ? CASINO_INK.red : CASINO_INK.black;
+      const suitPath = getSuitVectorPath(card.s);
+
+      let centerContent = '';
+      if (card.r === 'A') {
+        centerContent = buildAceCenterSvg(card.s, suitPath, inkColor, uid);
+      } else if (['J', 'Q', 'K'].includes(card.r)) {
+        centerContent = buildCourtCardSvg(card.r, card.s, suitPath, inkColor, uid);
+      } else {
+        // Authentic Pip Layout for 2 - 10
+        const coords = PIP_LAYOUTS[card.r] || [];
+        const pipScale = ['9', '10'].includes(card.r) ? 1.48 : 1.65;
+        centerContent = coords.map(([x, y, inv]) => `
+          <g transform="translate(${x}, ${y}) ${inv ? 'rotate(180)' : ''} scale(${pipScale})">
+            <path d="${suitPath}" fill="${inkColor}" />
+          </g>
+        `).join('');
+      }
+
+      return `
+        <svg class="card-svg-art" viewBox="0 0 250 350" preserveAspectRatio="none">
+          ${buildCornerIndexSvg(card.r, suitPath, inkColor)}
+          ${centerContent}
+        </svg>
+      `;
+    }
+
+    function buildCardBackSvg(uid) {
+      return `
+        <svg class="card-svg-art" viewBox="0 0 250 350" preserveAspectRatio="none">
+          <defs>
+            <radialGradient id="bk-rad-${uid}" cx="50%" cy="50%" r="65%">
+              <stop offset="0%" stop-color="#8e1320" />
+              <stop offset="65%" stop-color="#690b15" />
+              <stop offset="100%" stop-color="#48060d" />
+            </radialGradient>
+            <pattern id="bk-guil-${uid}" width="16" height="16" patternUnits="userSpaceOnUse">
+              <path d="M0 8 L8 0 L16 8 L8 16 Z" fill="none" stroke="#f0d58c" stroke-width="0.65" opacity="0.38" />
+              <circle cx="8" cy="8" r="2.2" fill="none" stroke="#f8e8b8" stroke-width="0.5" opacity="0.42" />
+              <circle cx="0" cy="0" r="1.2" fill="#f0d58c" opacity="0.35" />
+              <circle cx="16" cy="0" r="1.2" fill="#f0d58c" opacity="0.35" />
+              <circle cx="0" cy="16" r="1.2" fill="#f0d58c" opacity="0.35" />
+              <circle cx="16" cy="16" r="1.2" fill="#f0d58c" opacity="0.35" />
+            </pattern>
+          </defs>
+
+          <!-- Authentic Crisp White Poker Border is provided by outer card stock -->
+          <!-- Deep Royal Crimson Field -->
+          <rect x="14" y="14" width="222" height="322" rx="7" fill="url(#bk-rad-${uid})" stroke="#d4af37" stroke-width="1.6" />
+          <!-- Inner Guilloche Lattice -->
+          <rect x="20" y="20" width="210" height="310" rx="5" fill="url(#bk-guil-${uid})" stroke="#f4dd96" stroke-width="0.9" />
+          <!-- Secondary Filigree Frame -->
+          <rect x="26" y="26" width="198" height="298" rx="4" fill="none" stroke="#f8e8b8" stroke-width="0.7" stroke-dasharray="4 2.5" opacity="0.75" />
+
+          <!-- Four Corner Rosettes -->
+          <g fill="#560810" stroke="#e8c86b" stroke-width="1.2">
+            <circle cx="34" cy="34" r="9" />
+            <circle cx="216" cy="34" r="9" />
+            <circle cx="34" cy="316" r="9" />
+            <circle cx="216" cy="316" r="9" />
+          </g>
+          <g fill="#f6e09c">
+            <circle cx="34" cy="34" r="3" />
+            <circle cx="216" cy="34" r="3" />
+            <circle cx="34" cy="316" r="3" />
+            <circle cx="216" cy="316" r="3" />
+          </g>
+
+          <!-- Symmetrical Top & Bottom Filigree Flourishes -->
+          <g fill="none" stroke="#e8c86b" stroke-width="1.2" opacity="0.88">
+            <path d="M 85,54 C 102,38 148,38 165,54 C 148,66 102,66 85,54 Z" fill="#52070f" />
+            <path d="M 85,296 C 102,312 148,312 165,296 C 148,284 102,284 85,296 Z" fill="#52070f" />
+          </g>
+          <circle cx="125" cy="54" r="4" fill="#f6e09c" />
+          <circle cx="125" cy="296" r="4" fill="#f6e09c" />
+
+          <!-- Central Guilloche Oval Medallion -->
+          <g transform="translate(125, 175)">
+            <ellipse cx="0" cy="0" rx="56" ry="82" fill="#4f070e" stroke="#e8c86b" stroke-width="1.8" />
+            <ellipse cx="0" cy="0" rx="49" ry="74" fill="none" stroke="#f8e8b8" stroke-width="0.8" stroke-dasharray="3 2" />
+            <ellipse cx="0" cy="0" rx="38" ry="58" fill="#680b15" stroke="#d4af37" stroke-width="1.2" />
+            <!-- Radial Starburst Lines -->
+            <g stroke="#f0d58c" stroke-width="0.6" opacity="0.45">
+              <line x1="0" y1="-56" x2="0" y2="56" />
+              <line x1="-36" y1="0" x2="36" y2="0" />
+              <line x1="-26" y1="-38" x2="26" y2="38" />
+              <line x1="26" y1="-38" x2="-26" y2="38" />
+            </g>
+            <!-- Central Classic Spade Crest -->
+            <circle cx="0" cy="0" r="24" fill="#46050b" stroke="#f0d58c" stroke-width="1.3" />
+            <g transform="scale(1.2)">
+              <path d="${getSuitVectorPath('s')}" fill="#f6e09c" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function createCardElement(card, faceDown = false) {
+      const slot = document.createElement('div');
+      slot.className = 'card-slot card-dealing';
+      slot.dataset.cardId = card.id;
+      const tilt = (Math.random() * 2.4 - 1.2).toFixed(1);
+      slot.style.setProperty('--card-tilt', `${tilt}deg`);
+
+      const inner = document.createElement('div');
+      inner.className = `card-inner${faceDown ? ' is-flipped' : ''}`;
+
+      // Unique sanitized suffix for SVG pattern/clip IDs
+      const safeUid = String(card.id).replace(/[^a-zA-Z0-9_-]/g, '');
+
+      inner.innerHTML = `
+        <div class="card-face">${buildCardFrontSvg(card, safeUid)}</div>
+        <div class="card-back">${buildCardBackSvg(safeUid)}</div>
+      `;
+
+      slot.appendChild(inner);
+      return slot;
+    }
+
+    function syncCardContainer(container, cards, prevIds, isDealer = false, holeRevealed = true) {
+      const nextIds = cards.map((c) => c.id);
+      const isPrefix = prevIds.length <= nextIds.length && prevIds.every((id, i) => id === nextIds[i]);
+
+      if (!isPrefix) {
+        container.innerHTML = '';
+        cards.forEach((c, idx) => {
+          const faceDown = isDealer && idx === 1 && !holeRevealed;
+          container.appendChild(createCardElement(c, faceDown));
+        });
+        if (cards.length > 0 && prevIds.length === 0) sound.playCardSlide();
+      } else if (nextIds.length > prevIds.length) {
+        for (let i = prevIds.length; i < cards.length; i++) {
+          const faceDown = isDealer && i === 1 && !holeRevealed;
+          container.appendChild(createCardElement(cards[i], faceDown));
+        }
+        sound.playCardSlide();
+      }
+
+      // Smoothly flip dealer hole card if revealed
+      if (isDealer && container.children[1]) {
+        const inner = container.children[1].querySelector('.card-inner');
+        if (inner) {
+          const wasFlipped = inner.classList.contains('is-flipped');
+          if (holeRevealed && wasFlipped) {
+            inner.classList.remove('is-flipped');
+            sound.playCardSlide();
+          } else if (!holeRevealed && !wasFlipped) {
+            inner.classList.add('is-flipped');
+          }
+        }
+      }
+
+      return nextIds;
+    }
+
+    function renderSeatChipStack(mountEl, placeholderEl, betChips, prevCount) {
+      if (!betChips || betChips.length === 0) {
+        mountEl.innerHTML = '';
+        placeholderEl.classList.remove('hidden');
+        return 0;
+      }
+
+      placeholderEl.classList.add('hidden');
+      if (betChips.length === prevCount && mountEl.children.length > 0) {
+        return prevCount;
+      }
+
+      mountEl.innerHTML = '';
+      const visible = betChips.slice(-10);
+      visible.forEach((val, idx) => {
+        const chipEl = document.createElement('div');
+        chipEl.className = `stacked-chip chip-${val}`;
+        const tx = ((idx % 3) - 1) * 1.1;
+        const ty = idx * -3.0;
+        chipEl.style.setProperty('--tx', `${tx}px`);
+        chipEl.style.setProperty('--ty', `${ty}px`);
+        chipEl.style.zIndex = idx + 1;
+        chipEl.innerHTML = `<div class="chip-inner-ring"><div class="chip-medallion text-[9px]">${val}</div></div>`;
+        mountEl.appendChild(chipEl);
+      });
+      return betChips.length;
+    }
+
+    function getStatusBadgeMeta(seat, phase, isActiveTurn) {
+      if (phase === 'BETTING') {
+        if (seat.ready) return { text: 'READY', cls: 'bg-emerald-700/90 border-emerald-400 text-emerald-50' };
+        if (seat.points < RULES.MIN_BET && seat.bet === 0) return { text: '残高不足', cls: 'bg-rose-900/90 border-rose-400 text-rose-100' };
+        return { text: 'ベット中', cls: 'bg-black/60 border-amber-500/40 text-amber-200' };
+      }
+      if (phase === 'PLAYER_TURNS') {
+        if (isActiveTurn) return { text: 'ターン中', cls: 'bg-amber-500 text-stone-950 border-amber-200 font-black animate-pulse' };
+        if (seat.status === 'BLACKJACK') return { text: 'BLACKJACK!', cls: 'bg-amber-600 border-amber-300 text-amber-50' };
+        if (seat.status === 'BUST') return { text: 'BUST', cls: 'bg-rose-800 border-rose-400 text-rose-50' };
+        if (seat.status === 'STAND') return { text: 'STAND', cls: 'bg-stone-700 border-stone-400 text-stone-100' };
+        if (seat.bet === 0) return { text: '観戦中', cls: 'bg-black/50 border-white/15 text-stone-400' };
+        return { text: '待機中', cls: 'bg-black/50 border-white/20 text-stone-300' };
+      }
+      if (phase === 'DEALER_TURN') {
+        if (seat.status === 'BLACKJACK') return { text: 'BLACKJACK!', cls: 'bg-amber-600 border-amber-300 text-amber-50' };
+        if (seat.status === 'BUST') return { text: 'BUST', cls: 'bg-rose-800 border-rose-400 text-rose-50' };
+        if (seat.status === 'STAND') return { text: 'STAND', cls: 'bg-stone-700 border-stone-400 text-stone-100' };
+        return { text: '待機中', cls: 'bg-black/50 border-white/15 text-stone-400' };
+      }
+      if (phase === 'SETTLEMENT') {
+        if (seat.bet === 0) return { text: '観戦', cls: 'bg-black/50 border-white/15 text-stone-400' };
+        if (seat.status === 'BLACKJACK') return { text: `BJ! +${seat.netChange}円`, cls: 'bg-gradient-to-r from-amber-600 to-yellow-500 border-amber-200 text-stone-950 font-black' };
+        if (seat.status === 'WIN') return { text: `WIN +${seat.netChange}円`, cls: 'bg-emerald-700 border-emerald-300 text-emerald-50 font-bold' };
+        if (seat.status === 'PUSH') return { text: 'PUSH ±0円', cls: 'bg-stone-700 border-stone-400 text-stone-100 font-bold' };
+        if (seat.status === 'BUST') return { text: `BUST -${seat.bet}円`, cls: 'bg-rose-900 border-rose-400 text-rose-100 font-bold' };
+        return { text: `LOSE -${seat.bet}円`, cls: 'bg-rose-900 border-rose-400 text-rose-100 font-bold' };
+      }
+      return { text: '', cls: 'hidden' };
+    }
+
+    function renderTable(state) {
+      const myUid = currentUser?.uid;
+      const isHost = state.hostId === myUid;
+      const mySeat = state.seats.find((s) => s.playerId === myUid);
+
+      // 1. Shoe & Discard Visuals
+      const shoeLen = (state.shoe || []).length;
+      dom.shoeVisualCount.textContent = shoeLen;
+      dom.mobileShoePill.textContent = `シュー ${shoeLen}枚`;
+      const usedH = Math.max(2, Math.min(48, Math.round(((state.discardedCount || 0) / RULES.TOTAL_CARDS) * 48)));
+      dom.discardStack.style.height = `${usedH}px`;
+      dom.discardCountLabel.textContent = `${state.discardedCount || 0} USED`;
+
+      // 2. Dealer Cards & Score
+      const dHand = state.dealer?.hand || [];
+      const holeRevealed = Boolean(state.dealer?.holeRevealed);
+      renderedDealerIds = syncCardContainer(dom.dealerCards, dHand, renderedDealerIds, true, holeRevealed);
+
+      if (dHand.length === 0) {
+        dom.dealerScore.style.opacity = '0';
+        dom.dealerScore.className = 'score-badge px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-casino font-bold text-amber-100 min-w-[44px] text-center opacity-0';
+      } else {
+        dom.dealerScore.style.opacity = '1';
+        if (!holeRevealed && dHand.length >= 2) {
+          const up = evaluateHand([dHand[0]]);
+          dom.dealerScore.textContent = up.total;
+          dom.dealerScore.className = 'score-badge px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-casino font-bold text-amber-100 min-w-[44px] text-center';
+        } else {
+          const dEval = evaluateHand(dHand);
+          dom.dealerScore.textContent = dEval.display;
+          dom.dealerScore.className = `score-badge px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-casino font-bold min-w-[44px] text-center ${
+            dEval.isNaturalBJ ? 'is-bj' : dEval.isBust ? 'is-bust' : 'text-amber-100'
+          }`;
+        }
+      }
+
+      // 3. Table Status Banner
+      if (state.phase === 'BETTING') {
+        const readyCount = state.seats.filter((s) => s.playerId && s.ready).length;
+        const occCount = state.seats.filter((s) => Boolean(s.playerId)).length;
+        dom.tableStatusBanner.textContent = `ベット受付中（READY ${readyCount} / ${occCount} 人）— 全員READYまたはホスト操作で配布開始`;
+      } else if (state.phase === 'PLAYER_TURNS') {
+        const activeSeat = state.seats[state.activeSeatIndex];
+        if (activeSeat) {
+          dom.tableStatusBanner.textContent = activeSeat.playerId === myUid
+            ? 'あなたのターンです！アクションを選択してください'
+            : `${activeSeat.name} のターン中...`;
+        }
+      } else if (state.phase === 'DEALER_TURN') {
+        dom.tableStatusBanner.textContent = 'CPUディーラーのターン中...';
+      } else if (state.phase === 'SETTLEMENT') {
+        dom.tableStatusBanner.textContent = `ラウンド ${state.roundNumber} 決着！配当が反映されました`;
+      }
+
+      // 4. Render 3 Seats
+      state.seats.forEach((seat, idx) => {
+        const box = dom.seatBoxes[idx];
+        const isMe = seat.playerId === myUid;
+        const isSeatHost = seat.playerId && seat.playerId === state.hostId;
+        const isActiveTurn = state.phase === 'PLAYER_TURNS' && state.activeSeatIndex === idx;
+
+        const arcClass = idx !== 1 ? 'md:-translate-y-4' : '';
+
+        if (!seat.playerId) {
+          box.className = `seat-box is-empty ${arcClass} flex flex-col items-center justify-center min-h-[170px] sm:min-h-[235px]`;
+          if (box.dataset.occupied !== 'empty') {
+            box.dataset.occupied = 'empty';
+            renderedSeatCardIds[idx] = [];
+            renderedSeatChipCounts[idx] = 0;
+            box.innerHTML = `
+              <div class="text-[10px] font-casino tracking-[0.18em] text-amber-200/55 mb-2">SEAT ${idx + 1}</div>
+              <div class="empty-seat-circle">
+                <span class="font-casino text-[9px] tracking-widest text-amber-200/55 leading-tight">OPEN<br />SEAT</span>
+              </div>
+              <div class="mt-2.5 px-3 py-1 rounded-full bg-black/35 border border-white/10 text-[10px] text-emerald-100/60">
+                友達待機中...
+              </div>
+            `;
+          }
+          return;
+        }
+
+        // Occupied Seat Skeleton (created once per player occupancy to avoid flickering)
+        box.className = `seat-box ${arcClass} ${isMe ? 'is-me' : ''} ${isActiveTurn ? 'is-active-turn' : ''} flex flex-col items-center justify-between min-h-[215px] sm:min-h-[245px]`;
+
+        if (box.dataset.occupied !== seat.playerId) {
+          box.dataset.occupied = seat.playerId;
+          renderedSeatCardIds[idx] = [];
+          renderedSeatChipCounts[idx] = 0;
+          box.innerHTML = `
+            <div class="w-full flex items-center justify-between gap-1 px-1 mb-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span data-role="host-crown" class="text-xs hidden" title="ルームホスト">👑</span>
+                <span data-role="name" class="text-xs sm:text-sm font-bold text-amber-100 truncate"></span>
+                <span data-role="you-tag" class="hidden px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-[9px] font-casino text-amber-300">YOU</span>
+              </div>
+              <div data-role="status-badge" class="px-2 py-0.5 rounded-full border text-[10px] whitespace-nowrap"></div>
+            </div>
+
+            <div data-role="hand-row" class="hand-row w-full my-1"></div>
+
+            <div class="w-full flex items-center justify-center gap-3 sm:gap-4 mt-1">
+              <div class="flex flex-col items-end min-w-[68px]">
+                <div data-role="score-badge" class="score-badge px-2.5 py-0.5 rounded-full text-xs font-casino font-bold text-amber-100 min-w-[44px] text-center opacity-0">0</div>
+                <div class="text-[10px] text-amber-200/80 mt-1 font-casino"><span data-role="points">1,000</span><span class="font-sans text-[9px] ml-0.5">円</span></div>
+                <div data-role="rebuy-badge" class="hidden text-[9px] text-rose-300 font-bold">借金 <span data-role="rebuy-num">0</span>回</div>
+              </div>
+
+              <!-- STRICTLY CENTERED BETTING CIRCLE -->
+              <div data-role="bet-circle" class="betting-circle shrink-0">
+                <div data-role="bet-placeholder" class="bet-circle-placeholder">
+                  <span class="font-casino text-[9px] sm:text-[10px] font-bold tracking-[0.14em] text-amber-200/65 leading-snug">PLACE<br />BET</span>
+                </div>
+                <div data-role="chip-mount" class="chip-stack-mount"></div>
+              </div>
+
+              <div class="flex flex-col items-start min-w-[68px]">
+                <span class="text-[9px] text-amber-100/60">ベット額</span>
+                <div class="font-casino text-sm sm:text-base font-bold text-amber-300"><span data-role="bet-amount">0</span><span class="font-sans text-[10px] ml-0.5">円</span></div>
+              </div>
+            </div>
+          `;
+
+          // Allow clicking own betting circle to pop top chip
+          if (isMe) {
+            const circle = box.querySelector('[data-role="bet-circle"]');
+            circle.classList.add('cursor-pointer');
+            circle.title = 'クリックで一番上のチップを戻す';
+            circle.addEventListener('click', () => removeTopChip());
+          }
+        }
+
+        // Update Seat Dynamic Fields
+        box.querySelector('[data-role="host-crown"]').classList.toggle('hidden', !isSeatHost);
+        box.querySelector('[data-role="name"]').textContent = seat.name;
+        box.querySelector('[data-role="you-tag"]').classList.toggle('hidden', !isMe);
+        box.querySelector('[data-role="points"]').textContent = seat.points.toLocaleString('ja-JP');
+        box.querySelector('[data-role="bet-amount"]').textContent = seat.bet.toLocaleString('ja-JP');
+
+        const rebuyBadge = box.querySelector('[data-role="rebuy-badge"]');
+        rebuyBadge.classList.toggle('hidden', !(seat.rebuyCount > 0));
+        box.querySelector('[data-role="rebuy-num"]').textContent = seat.rebuyCount || 0;
+
+        const statusMeta = getStatusBadgeMeta(seat, state.phase, isActiveTurn);
+        const statusEl = box.querySelector('[data-role="status-badge"]');
+        statusEl.textContent = statusMeta.text;
+        statusEl.className = `px-2 py-0.5 rounded-full border text-[10px] whitespace-nowrap ${statusMeta.cls}`;
+
+        // Cards
+        const handRow = box.querySelector('[data-role="hand-row"]');
+        renderedSeatCardIds[idx] = syncCardContainer(handRow, seat.hand || [], renderedSeatCardIds[idx], false, true);
+
+        // Score Badge
+        const scoreEl = box.querySelector('[data-role="score-badge"]');
+        if (!seat.hand || seat.hand.length === 0) {
+          scoreEl.style.opacity = '0';
+        } else {
+          scoreEl.style.opacity = '1';
+          const ev = evaluateHand(seat.hand);
+          scoreEl.textContent = ev.display;
+          scoreEl.className = `score-badge px-2.5 py-0.5 rounded-full text-xs font-casino font-bold min-w-[44px] text-center ${
+            ev.isNaturalBJ ? 'is-bj' : ev.isBust ? 'is-bust' : 'text-amber-100'
+          }`;
+        }
+
+        // Betting Circle Glow & Stacked Chips
+        const betCircle = box.querySelector('[data-role="bet-circle"]');
+        betCircle.classList.toggle('active-glow', state.phase === 'BETTING' && isMe && !seat.ready);
+        renderedSeatChipCounts[idx] = renderSeatChipStack(
+          box.querySelector('[data-role="chip-mount"]'),
+          box.querySelector('[data-role="bet-placeholder"]'),
+          seat.betChips || [],
+          renderedSeatChipCounts[idx]
+        );
+
+        // Floating Emoji Reaction
+        if (seat.reaction && seat.reaction.ts > reactionTimestampsSeen[idx]) {
+          const isRecent = Date.now() - seat.reaction.ts < 5000;
+          reactionTimestampsSeen[idx] = seat.reaction.ts;
+          if (isRecent) {
+            const bubble = document.createElement('div');
+            bubble.className = 'reaction-bubble';
+            bubble.textContent = seat.reaction.emoji;
+            box.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 2500);
+          }
+        }
+      });
+
+      // 5. Bottom Control Panel State
+      const isMyTurn = state.phase === 'PLAYER_TURNS' && mySeat && state.activeSeatIndex === mySeat.seatIndex;
+
+      dom.controlsBetting.classList.toggle('hidden', state.phase !== 'BETTING');
+      dom.controlsPlaying.classList.toggle('hidden', !isMyTurn);
+      dom.controlsWaiting.classList.toggle('hidden', !(state.phase === 'DEALER_TURN' || (state.phase === 'PLAYER_TURNS' && !isMyTurn)));
+      dom.controlsSettlement.classList.toggle('hidden', state.phase !== 'SETTLEMENT');
+
+      if (state.phase === 'BETTING' && mySeat) {
+        const needsRebuy = mySeat.points < RULES.MIN_BET && mySeat.bet === 0;
+        const roomLeft = RULES.MAX_BET - mySeat.bet;
+
+        dom.chipButtons.forEach((btn) => {
+          const val = Number(btn.dataset.chip);
+          btn.disabled = mySeat.ready || mySeat.points < val || roomLeft < val;
+        });
+        dom.btnClear.disabled = mySeat.ready || mySeat.bet === 0;
+        dom.btnRebet.disabled = mySeat.ready || mySeat.bet > 0 || mySeat.lastBet < RULES.MIN_BET || mySeat.points < RULES.MIN_BET;
+
+        dom.btnReady.classList.toggle('hidden', needsRebuy);
+        dom.btnRebuyInline.classList.toggle('hidden', !needsRebuy);
+
+        if (!needsRebuy) {
+          dom.btnReady.disabled = !mySeat.ready && mySeat.bet < RULES.MIN_BET;
+          dom.btnReady.textContent = mySeat.ready ? 'READY 解除' : 'ベット確定 (READY)';
+        }
+
+        // Host manual start button (useful when multiple players are seated and someone isn't betting)
+        const anyBettor = state.seats.some((s) => s.playerId && s.bet >= RULES.MIN_BET);
+        const occCount = state.seats.filter((s) => Boolean(s.playerId)).length;
+        dom.btnHostStart.classList.toggle('hidden', !(isHost && occCount > 1 && anyBettor));
+      }
+
+      if (isMyTurn && mySeat) {
+        dom.btnHit.disabled = actionBusy;
+        dom.btnStand.disabled = actionBusy;
+        dom.btnDouble.disabled = actionBusy || mySeat.hand.length !== 2 || mySeat.points < mySeat.bet;
+      }
+
+      if (state.phase === 'PLAYER_TURNS' && !isMyTurn) {
+        const activeSeat = state.seats[state.activeSeatIndex];
+        dom.waitingMessage.textContent = activeSeat ? `${activeSeat.name} のターン中...` : '進行中...';
+      } else if (state.phase === 'DEALER_TURN') {
+        dom.waitingMessage.textContent = 'CPUディーラーがカードを引いています...';
+      }
+
+      if (state.phase === 'SETTLEMENT') {
+        dom.btnNextRound.classList.toggle('hidden', !isHost);
+        dom.nonHostSettlementMsg.classList.toggle('hidden', isHost);
+      }
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & CLIPBOARD (IFRAME-SAFE execCommand)
+    // =========================================================================
+    dom.tabTable.addEventListener('click', () => { activeTab = 'table'; updateViewVisibility(); });
+    dom.tabRules.addEventListener('click', () => { activeTab = 'rules'; updateViewVisibility(); });
+    dom.btnBackToTable.addEventListener('click', () => { activeTab = 'table'; updateViewVisibility(); });
+
+    dom.btnCreateRoom.addEventListener('click', () => createRoom());
+    dom.btnJoinRoom.addEventListener('click', () => joinRoom());
+    dom.inputRoomCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(); });
+    dom.btnLeaveRoom.addEventListener('click', () => leaveRoom());
+    dom.btnSaveFirebaseConfig.addEventListener('click', () => {
+      try {
+        const config = JSON.parse(dom.firebaseConfigInput.value.trim());
+        if (!config || !config.apiKey || !config.projectId || !config.appId) {
+          throw new Error('apiKey、projectId、appIdが必要です');
+        }
+        localStorage.setItem('royal-felt-firebase-config', JSON.stringify(config));
+        window.location.reload();
+      } catch (err) {
+        showToast(`Firebase設定を確認してください: ${err.message}`);
+      }
+    });
+    dom.btnClearFirebaseConfig.addEventListener('click', () => {
+      localStorage.removeItem('royal-felt-firebase-config');
+      window.location.reload();
+    });
+
+    dom.btnCopyRoom.addEventListener('click', () => {
+      if (!activeRoomId) return;
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${activeRoomId}`;
+      const copyText = `ROYAL FELT BLACKJACK 招待\nルームコード: ${activeRoomId}\n${inviteUrl}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = copyText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`ルームコード「${activeRoomId}」をコピーしました！`);
+      } catch (_) {
+        showToast(`ルームコード: ${activeRoomId}`);
+      }
+    });
+
+    dom.btnSound.addEventListener('click', () => {
+      const muted = sound.toggleMute();
+      dom.iconSoundOn.classList.toggle('hidden', muted);
+      dom.iconSoundOff.classList.toggle('hidden', !muted);
+    });
+
+    dom.chipButtons.forEach((btn) => {
+      btn.addEventListener('click', () => placeChip(Number(btn.dataset.chip)));
+    });
+    dom.btnClear.addEventListener('click', () => clearBet());
+    dom.btnRebet.addEventListener('click', () => applyRebet());
+    dom.btnReady.addEventListener('click', () => toggleReady());
+    dom.btnHostStart.addEventListener('click', () => triggerHostDeal());
+    dom.btnRebuyInline.addEventListener('click', () => executeRebuy());
+
+    dom.btnHit.addEventListener('click', () => playerHit());
+    dom.btnStand.addEventListener('click', () => playerStand());
+    dom.btnDouble.addEventListener('click', () => playerDoubleDown());
+    dom.btnNextRound.addEventListener('click', () => hostNextRound());
+
+    dom.reactionButtons.forEach((btn) => {
+      btn.addEventListener('click', () => sendReaction(btn.dataset.reaction));
+    });
+
+    // Boot
+    updateViewVisibility();
+    initFirebaseAndAuth();
+  </script>
+  <script type="module" src="./js/wallet-ui.js"></script>
+</body>
+</html>
+

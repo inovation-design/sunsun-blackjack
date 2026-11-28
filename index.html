@@ -1312,7 +1312,7 @@ service cloud.firestore {
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import { readSharedBalanceOnce, recordSharedAward, migrateLegacyBalance } from "./js/shared-wallet.js";
+    import { readSharedBalanceOnce, recordSharedAward, migrateLegacyBalance, observeSharedAccount, observeSharedBalance } from "./js/shared-wallet.js";
 
     // =========================================================================
     // 1. CONSTANTS & RULES (FIXED SPECIFICATION)
@@ -1586,6 +1586,9 @@ service cloud.firestore {
       points: RULES.INITIAL_POINTS,
       rebuyCount: 0
     };
+    let legacyBlackjackPoints = null;
+    let sharedBalanceUnsubscribe = null;
+    let sharedPointsSyncBusy = false;
 
     let activeRoomId = null;
     let activeRoomState = null;
@@ -1728,6 +1731,19 @@ service cloud.firestore {
             updatedAt: Date.now()
           });
         }
+        legacyBlackjackPoints = userProfile.points;
+        observeSharedAccount((account) => {
+          if (sharedBalanceUnsubscribe) { sharedBalanceUnsubscribe(); sharedBalanceUnsubscribe = null; }
+          if (!account) return;
+          migrateLegacyBalance(account.uid, 'migration_blackjack_v1', Math.max(0, Math.floor(legacyBlackjackPoints || 0)), 'blackjack')
+            .catch((error) => console.warn('Blackjack legacy balance migration failed:', error));
+          sharedBalanceUnsubscribe = observeSharedBalance(account.uid, (balance) => {
+            if (balance === null) return;
+            userProfile.points = Math.max(0, balance);
+            dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
+            syncMyBettingSeatToSharedBalance(balance);
+          }, (error) => console.warn('Shared blackjack balance listener failed:', error));
+        });
 
         dom.inputNickname.value = userProfile.nickname;
         dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
@@ -1801,12 +1817,37 @@ service cloud.firestore {
     async function syncCommonWalletToProfile() {
       const sharedUid = localStorage.getItem('sunsunSharedUid');
       if (!sharedUid) throw new Error('先に共通アカウントへログインしてください。');
-      await migrateLegacyBalance(sharedUid, 'migration_blackjack_v1', Math.max(0, Math.floor(userProfile.points)), 'blackjack');
+      await migrateLegacyBalance(sharedUid, 'migration_blackjack_v1', Math.max(0, Math.floor(legacyBlackjackPoints ?? userProfile.points)), 'blackjack');
       const balance = await readSharedBalanceOnce(sharedUid);
       userProfile.points = Math.max(0, balance);
       dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
       await saveUserProfile({ points: userProfile.points });
       return userProfile.points;
+    }
+
+    async function syncMyBettingSeatToSharedBalance(balance) {
+      if (sharedPointsSyncBusy || !activeRoomId || activeRoomState?.phase !== 'BETTING' || !currentUser) return;
+      const currentSeat = activeRoomState.seats.find((seat) => seat.playerId === currentUser.uid);
+      if (!currentSeat || currentSeat.bet > 0 || currentSeat.points === balance) return;
+      sharedPointsSyncBusy = true;
+      try {
+        const roomRef = getRoomRef(activeRoomId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const room = snap.data();
+          if (room.phase !== 'BETTING') return;
+          const seats = room.seats.map((seat) => ({ ...seat }));
+          const index = seats.findIndex((seat) => seat.playerId === currentUser.uid);
+          if (index < 0 || seats[index].bet > 0) return;
+          seats[index].points = Math.max(0, Math.floor(balance));
+          tx.update(roomRef, { seats, updatedAt: Date.now() });
+        });
+      } catch (error) {
+        console.warn('Blackjack seat balance sync failed:', error);
+      } finally {
+        sharedPointsSyncBusy = false;
+      }
     }
 
     async function createRoom() {
@@ -2036,6 +2077,9 @@ service cloud.firestore {
     function handleRoomSnapshot(state) {
       const prev = activeRoomState;
       activeRoomState = state;
+      if (state.phase === 'BETTING' && Number.isSafeInteger(userProfile.points)) {
+        syncMyBettingSeatToSharedBalance(userProfile.points);
+      }
 
       // Toast for room events (shuffle, join, leave, rebuy)
       if (state.lastEvent && state.lastEvent.ts > lastEventTs && state.lastEvent.message) {

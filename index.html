@@ -509,7 +509,7 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.3s cubic-bezier(0.38, 0.04, 0.2, 1), box-shadow 0.22s ease;
+      transition: transform 0.22s cubic-bezier(0.38, 0.04, 0.2, 1), box-shadow 0.18s ease;
       border-radius: 6px;
       /* Multi-layer contact + ambient felt shadow */
       box-shadow:
@@ -887,7 +887,7 @@
             <div class="flex items-center gap-3 bg-stone-950/70 border border-white/10 rounded-xl px-4 py-2 shrink-0">
               <div>
                 <div class="text-[10px] text-stone-400">所持ポイント</div>
-                <div class="font-casino text-base font-bold text-amber-300"><span id="lobby-points">1,000</span> <span class="text-[10px] font-sans">円</span></div>
+                <div class="font-casino text-base font-bold text-amber-300"><span id="lobby-points">1,000</span> <span class="text-[10px] font-sans">pt</span></div>
               </div>
               <div class="w-px h-7 bg-white/10"></div>
               <div>
@@ -896,13 +896,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="rounded-xl bg-black/30 border border-emerald-500/20 p-3 mb-5">
-          <div class="text-[10px] text-stone-400">共通ポイント（全ゲーム共通）</div>
-          <div id="shared-wallet-balance" class="text-sm font-bold text-emerald-200 mt-1">未接続</div>
-          <button id="shared-wallet-login" type="button" class="mt-2 rounded border border-emerald-300/30 px-3 py-1.5 text-xs text-emerald-100">Googleアカウントを接続</button>
-          <p id="shared-wallet-status" class="text-[10px] text-stone-400 mt-1">読み取り専用。既存ポイントとは別管理です。</p>
         </div>
 
         <!-- Firebase project setup for standalone hosting -->
@@ -1141,29 +1134,29 @@ service cloud.firestore {
                   <tr>
                     <th class="py-2.5 px-3 font-bold">結果・役</th>
                     <th class="py-2.5 px-3 font-bold text-right">配当倍率</th>
-                    <th class="py-2.5 px-3 font-bold text-right">100円賭け時</th>
+                    <th class="py-2.5 px-3 font-bold text-right">100pt賭け時</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-white/10">
                   <tr class="bg-amber-500/10">
                     <td class="py-2.5 px-3 font-bold text-amber-300">ナチュラルBJ</td>
                     <td class="py-2.5 px-3 text-right font-casino font-bold text-amber-300">2.5倍 (3:2)</td>
-                    <td class="py-2.5 px-3 text-right text-amber-200">250 円 (+150)</td>
+                    <td class="py-2.5 px-3 text-right text-amber-200">250 pt (+150)</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-bold text-emerald-300">通常勝利</td>
                     <td class="py-2.5 px-3 text-right font-casino font-bold text-emerald-300">2.0倍 (1:1)</td>
-                    <td class="py-2.5 px-3 text-right text-stone-200">200 円 (+100)</td>
+                    <td class="py-2.5 px-3 text-right text-stone-200">200 pt (+100)</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-bold text-stone-300">プッシュ（引分）</td>
                     <td class="py-2.5 px-3 text-right font-casino font-bold text-stone-300">1.0倍</td>
-                    <td class="py-2.5 px-3 text-right text-stone-300">100 円 (±0)</td>
+                    <td class="py-2.5 px-3 text-right text-stone-300">100 pt (±0)</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-bold text-rose-300">敗北 / バースト</td>
                     <td class="py-2.5 px-3 text-right font-casino font-bold text-rose-300">0倍</td>
-                    <td class="py-2.5 px-3 text-right text-rose-300">0 円 (-100)</td>
+                    <td class="py-2.5 px-3 text-right text-rose-300">0 pt (-100)</td>
                   </tr>
                 </tbody>
               </table>
@@ -1176,11 +1169,11 @@ service cloud.firestore {
               <span>ハウスルール</span>
             </h2>
             <ul class="space-y-2.5 text-xs sm:text-sm text-stone-200">
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">初期ポイント：</strong>1,000 円 からスタート（アカウントに自動保存）。</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">ベット範囲：</strong>最小 10 円 〜 最大 500 円。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">初期ポイント：</strong>1,000 pt からスタート（アカウントに自動保存）。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">ベット範囲：</strong>最小 10 pt 〜 最大 500 pt。</span></li>
               <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">使用デッキ：</strong>6デッキ（312枚）。残52枚未満で自動シャッフル。</span></li>
               <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">ディーラー挙動：</strong>ソフト17を含むすべての17以上でスタンド。</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">破産救済（リバイ）：</strong>残高10 円未満で +1,000 円補充可能（借金回数+1）。</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amber-400 mt-0.5">◆</span><span><strong class="text-amber-100">破産救済（リバイ）：</strong>残高10 pt未満で +1,000 pt補充可能（借金回数+1）。</span></li>
             </ul>
           </div>
         </div>
@@ -1222,7 +1215,7 @@ service cloud.firestore {
             </div>
             <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3.5">
               <div class="font-bold text-amber-200 mb-1">リバイ (Rebuy)</div>
-              <p class="text-stone-300 leading-relaxed">所持ポイントが10 円未満になった際に +1,000 円 を再補充する救済機能。借金回数が記録されます。</p>
+              <p class="text-stone-300 leading-relaxed">所持ポイントが10 pt未満になった際に +1,000 pt を再補充する救済機能。借金回数が記録されます。</p>
             </div>
           </div>
         </div>
@@ -1242,16 +1235,16 @@ service cloud.firestore {
           <!-- BETTING CONTROLS -->
           <div id="controls-betting" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
             <div class="flex items-center gap-2 sm:gap-3">
-              <button type="button" data-chip="10" class="casino-chip chip-10 w-11 h-11 sm:w-13 sm:h-13" aria-label="10円チップ">
+              <button type="button" data-chip="10" class="casino-chip chip-10 w-11 h-11 sm:w-13 sm:h-13" aria-label="10ptチップ">
                 <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">10</div></div>
               </button>
-              <button type="button" data-chip="50" class="casino-chip chip-50 w-11 h-11 sm:w-13 sm:h-13" aria-label="50円チップ">
+              <button type="button" data-chip="50" class="casino-chip chip-50 w-11 h-11 sm:w-13 sm:h-13" aria-label="50ptチップ">
                 <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">50</div></div>
               </button>
-              <button type="button" data-chip="100" class="casino-chip chip-100 w-11 h-11 sm:w-13 sm:h-13" aria-label="100円チップ">
+              <button type="button" data-chip="100" class="casino-chip chip-100 w-11 h-11 sm:w-13 sm:h-13" aria-label="100ptチップ">
                 <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">100</div></div>
               </button>
-              <button type="button" data-chip="500" class="casino-chip chip-500 w-11 h-11 sm:w-13 sm:h-13" aria-label="500円チップ">
+              <button type="button" data-chip="500" class="casino-chip chip-500 w-11 h-11 sm:w-13 sm:h-13" aria-label="500ptチップ">
                 <div class="chip-inner-ring"><div class="chip-medallion text-[11px] sm:text-xs">500</div></div>
               </button>
             </div>
@@ -1261,7 +1254,7 @@ service cloud.firestore {
               <button id="btn-rebet" type="button" class="btn-casino-action px-3 py-2 rounded-xl text-xs font-bold" disabled>前回同額</button>
               <button id="btn-ready" type="button" class="btn-gold px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider" disabled>ベット確定 (READY)</button>
               <button id="btn-host-start" type="button" class="hidden btn-emerald px-4 py-2 rounded-xl text-xs sm:text-sm font-bold tracking-wider">ディール開始</button>
-              <button id="btn-rebuy-inline" type="button" class="hidden btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider">リバイ (+1,000円)</button>
+              <button id="btn-rebuy-inline" type="button" class="hidden btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider">リバイ (+1,000pt)</button>
             </div>
           </div>
 
@@ -1317,7 +1310,6 @@ service cloud.firestore {
        =================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { recordSharedAward, observeSharedAccount, migrateLegacyBalance } from "./js/shared-wallet.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1735,11 +1727,6 @@ service cloud.firestore {
             updatedAt: Date.now()
           });
         }
-        observeSharedAccount((account) => {
-          if (!account || !Number.isSafeInteger(userProfile.points) || userProfile.points <= 0) return;
-          migrateLegacyBalance(account.uid, 'migration_blackjack_v1', userProfile.points, 'blackjack')
-            .catch((error) => console.warn('Blackjack points migration failed:', error));
-        });
 
         dom.inputNickname.value = userProfile.nickname;
         dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
@@ -2049,13 +2036,6 @@ service cloud.firestore {
         if (state.phase === 'SETTLEMENT' && state.roundNumber !== lastSettledRoundAudio) {
           lastSettledRoundAudio = state.roundNumber;
           saveUserProfile({ points: mySeat.points, rebuyCount: mySeat.rebuyCount });
-          const sharedUid = localStorage.getItem('sunsunSharedUid');
-          const sharedDelta = Number(mySeat.netChange) || 0;
-          if (sharedUid && sharedDelta !== 0 && activeRoomCode) {
-            const txId = `blackjack_${activeRoomCode}_${state.roundNumber}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 180);
-            recordSharedAward(sharedUid, txId, sharedDelta, 'blackjack', { roomCode: activeRoomCode, round: state.roundNumber })
-              .catch((error) => showToast(`共通ポイントを記録できませんでした: ${error.message}`));
-          }
 
           if (mySeat.bet > 0) {
             if (mySeat.status === 'BLACKJACK') sound.playWin(true);
@@ -2208,7 +2188,7 @@ service cloud.firestore {
         updatedPoints = me.points;
         updatedRebuys = me.rebuyCount;
         return {
-          lastEvent: { type: 'REBUY', message: `${me.name} がリバイ (+1,000円 / 借金${me.rebuyCount}回目)`, ts: Date.now() }
+          lastEvent: { type: 'REBUY', message: `${me.name} がリバイ (+1,000pt / 借金${me.rebuyCount}回目)`, ts: Date.now() }
         };
       });
       if (updatedRebuys > 0) {
@@ -2405,89 +2385,40 @@ service cloud.firestore {
       const roomRef = getRoomRef(activeRoomId);
 
       try {
-        await wait(150);
-
-        // Step 1: Reveal hole card
-        let shouldDraw = false;
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(roomRef);
           if (!snap.exists()) return;
           const room = snap.data();
           if (room.phase !== 'DEALER_TURN' || room.roundNumber !== roundNumber || room.hostId !== currentUser.uid) return;
 
-          const dealer = { ...room.dealer, holeRevealed: true };
-          // Check if any player is standing (not busted and not natural BJ)
+          // Reveal, complete dealer draws, and settle in one Firestore round-trip.
+          const dealerHand = [...(room.dealer.hand || [])];
           const anyStanding = room.seats.some((s) => s.playerId && s.bet > 0 && s.status === 'STAND');
-          const dEval = evaluateHand(dealer.hand);
-          shouldDraw = anyStanding && !dEval.isNaturalBJ && dEval.total < 17;
-
-          tx.update(roomRef, { dealer, updatedAt: Date.now() });
-        });
-
-        // Step 2: Dealer draws one card every ~700ms until total >= 17 (stands on all 17s)
-        while (shouldDraw) {
-          await wait(250);
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(roomRef);
-            if (!snap.exists()) { shouldDraw = false; return; }
-            const room = snap.data();
-            if (room.phase !== 'DEALER_TURN' || room.roundNumber !== roundNumber || room.hostId !== currentUser.uid) {
-              shouldDraw = false;
-              return;
+          let shoe = [...(room.shoe || [])];
+          let dealerEval = evaluateHand(dealerHand);
+          if (anyStanding && !dealerEval.isNaturalBJ) {
+            while (dealerEval.total < 17) {
+              if (shoe.length === 0) shoe = createShuffledShoe();
+              dealerHand.push(shoe.pop());
+              dealerEval = evaluateHand(dealerHand);
             }
+          }
 
-            const shoe = [...room.shoe];
-            if (shoe.length === 0) shoe.push(...createShuffledShoe());
-            const dealerHand = [...room.dealer.hand, shoe.pop()];
-            const dEval = evaluateHand(dealerHand);
-            shouldDraw = dEval.total < 17;
-
-            tx.update(roomRef, {
-              shoe,
-              dealer: { hand: dealerHand, holeRevealed: true },
-              updatedAt: Date.now()
-            });
-          });
-        }
-
-        await wait(150);
-
-        // Step 3: Settle all seats & compute payouts
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(roomRef);
-          if (!snap.exists()) return;
-          const room = snap.data();
-          if (room.phase !== 'DEALER_TURN' || room.roundNumber !== roundNumber || room.hostId !== currentUser.uid) return;
-
-          const dEval = evaluateHand(room.dealer.hand);
           const seats = room.seats.map((s) => {
             if (!s.playerId || s.bet < RULES.MIN_BET) return s;
-
             const seat = { ...s };
             const pEval = evaluateHand(seat.hand);
             let payout = 0;
             let status = 'LOSE';
-
-            if (pEval.isBust) {
-              status = 'BUST';
-              payout = 0;
-            } else if (pEval.isNaturalBJ && !dEval.isNaturalBJ) {
-              status = 'BLACKJACK';
-              payout = Math.round(seat.bet * 2.5);
-            } else if (dEval.isNaturalBJ && !pEval.isNaturalBJ) {
-              status = 'LOSE';
-              payout = 0;
-            } else if (dEval.isBust || pEval.total > dEval.total) {
-              status = 'WIN';
-              payout = seat.bet * 2;
-            } else if (pEval.total === dEval.total) {
-              status = 'PUSH';
-              payout = seat.bet;
-            } else {
-              status = 'LOSE';
-              payout = 0;
+            if (pEval.isBust) status = 'BUST';
+            else if (pEval.isNaturalBJ && !dealerEval.isNaturalBJ) {
+              status = 'BLACKJACK'; payout = Math.round(seat.bet * 2.5);
+            } else if (dealerEval.isNaturalBJ && !pEval.isNaturalBJ) status = 'LOSE';
+            else if (dealerEval.isBust || pEval.total > dealerEval.total) {
+              status = 'WIN'; payout = seat.bet * 2;
+            } else if (pEval.total === dealerEval.total) {
+              status = 'PUSH'; payout = seat.bet;
             }
-
             seat.status = status;
             seat.payout = payout;
             seat.netChange = payout - seat.bet;
@@ -2497,6 +2428,8 @@ service cloud.firestore {
 
           tx.update(roomRef, {
             phase: 'SETTLEMENT',
+            dealer: { ...room.dealer, hand: dealerHand, holeRevealed: true },
+            shoe,
             seats,
             updatedAt: Date.now()
           });
@@ -2968,11 +2901,11 @@ service cloud.firestore {
       }
       if (phase === 'SETTLEMENT') {
         if (seat.bet === 0) return { text: '観戦', cls: 'bg-black/50 border-white/15 text-stone-400' };
-        if (seat.status === 'BLACKJACK') return { text: `BJ! +${seat.netChange}円`, cls: 'bg-gradient-to-r from-amber-600 to-yellow-500 border-amber-200 text-stone-950 font-black' };
-        if (seat.status === 'WIN') return { text: `WIN +${seat.netChange}円`, cls: 'bg-emerald-700 border-emerald-300 text-emerald-50 font-bold' };
-        if (seat.status === 'PUSH') return { text: 'PUSH ±0円', cls: 'bg-stone-700 border-stone-400 text-stone-100 font-bold' };
-        if (seat.status === 'BUST') return { text: `BUST -${seat.bet}円`, cls: 'bg-rose-900 border-rose-400 text-rose-100 font-bold' };
-        return { text: `LOSE -${seat.bet}円`, cls: 'bg-rose-900 border-rose-400 text-rose-100 font-bold' };
+        if (seat.status === 'BLACKJACK') return { text: `BJ! +${seat.netChange}pt`, cls: 'bg-gradient-to-r from-amber-600 to-yellow-500 border-amber-200 text-stone-950 font-black' };
+        if (seat.status === 'WIN') return { text: `WIN +${seat.netChange}pt`, cls: 'bg-emerald-700 border-emerald-300 text-emerald-50 font-bold' };
+        if (seat.status === 'PUSH') return { text: 'PUSH ±0pt', cls: 'bg-stone-700 border-stone-400 text-stone-100 font-bold' };
+        if (seat.status === 'BUST') return { text: `BUST -${seat.bet}pt`, cls: 'bg-rose-900 border-rose-400 text-rose-100 font-bold' };
+        return { text: `LOSE -${seat.bet}pt`, cls: 'bg-rose-900 border-rose-400 text-rose-100 font-bold' };
       }
       return { text: '', cls: 'hidden' };
     }
@@ -3081,7 +3014,7 @@ service cloud.firestore {
             <div class="w-full flex items-center justify-center gap-3 sm:gap-4 mt-1">
               <div class="flex flex-col items-end min-w-[68px]">
                 <div data-role="score-badge" class="score-badge px-2.5 py-0.5 rounded-full text-xs font-casino font-bold text-amber-100 min-w-[44px] text-center opacity-0">0</div>
-                <div class="text-[10px] text-amber-200/80 mt-1 font-casino"><span data-role="points">1,000</span><span class="font-sans text-[9px] ml-0.5">円</span></div>
+                <div class="text-[10px] text-amber-200/80 mt-1 font-casino"><span data-role="points">1,000</span><span class="font-sans text-[9px] ml-0.5">pt</span></div>
                 <div data-role="rebuy-badge" class="hidden text-[9px] text-rose-300 font-bold">借金 <span data-role="rebuy-num">0</span>回</div>
               </div>
 
@@ -3095,7 +3028,7 @@ service cloud.firestore {
 
               <div class="flex flex-col items-start min-w-[68px]">
                 <span class="text-[9px] text-amber-100/60">ベット額</span>
-                <div class="font-casino text-sm sm:text-base font-bold text-amber-300"><span data-role="bet-amount">0</span><span class="font-sans text-[10px] ml-0.5">円</span></div>
+                <div class="font-casino text-sm sm:text-base font-bold text-amber-300"><span data-role="bet-amount">0</span><span class="font-sans text-[10px] ml-0.5">pt</span></div>
               </div>
             </div>
           `;
@@ -3294,7 +3227,5 @@ service cloud.firestore {
     updateViewVisibility();
     initFirebaseAndAuth();
   </script>
-  <script type="module" src="./js/wallet-ui.js"></script>
 </body>
 </html>
-

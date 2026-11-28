@@ -795,6 +795,7 @@
   </style>
 </head>
 <body>
+  <button id="btn-return-lounge" type="button" style="position:fixed;right:12px;top:8px;z-index:120;background:#241a10;color:#f3dfb2;border:1px solid #d6b36a;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700">ラウンジへ戻る</button>
   <div class="casino-shell">
 
     <!-- ===================================================
@@ -3229,6 +3230,9 @@ service cloud.firestore {
     dom.btnJoinRoom.addEventListener('click', () => joinRoom());
     dom.inputRoomCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(); });
     dom.btnLeaveRoom.addEventListener('click', () => leaveRoom());
+    document.getElementById('btn-return-lounge').addEventListener('click', async () => {
+      try { if (activeRoomId) await leaveRoom(); } finally { location.href = 'https://inovation-design.github.io/sunsun-game-lounge/?game=blackjack'; }
+    });
     dom.btnSaveFirebaseConfig.addEventListener('click', () => {
       try {
         const config = JSON.parse(dom.firebaseConfigInput.value.trim());

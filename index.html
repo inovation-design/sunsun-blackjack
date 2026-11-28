@@ -1312,6 +1312,7 @@ service cloud.firestore {
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { readSharedBalanceOnce, recordSharedAward, migrateLegacyBalance } from "./js/shared-wallet.js";
 
     // =========================================================================
     // 1. CONSTANTS & RULES (FIXED SPECIFICATION)
@@ -1797,12 +1798,24 @@ service cloud.firestore {
     // =========================================================================
     // 7. ROOM CREATION, JOINING & LEAVE (WITH HOST MIGRATION)
     // =========================================================================
+    async function syncCommonWalletToProfile() {
+      const sharedUid = localStorage.getItem('sunsunSharedUid');
+      if (!sharedUid) throw new Error('先に共通アカウントへログインしてください。');
+      await migrateLegacyBalance(sharedUid, 'migration_blackjack_v1', Math.max(0, Math.floor(userProfile.points)), 'blackjack');
+      const balance = await readSharedBalanceOnce(sharedUid);
+      userProfile.points = Math.max(0, balance);
+      dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');
+      await saveUserProfile({ points: userProfile.points });
+      return userProfile.points;
+    }
+
     async function createRoom() {
       if (!currentUser || actionBusy) return;
       actionBusy = true;
       dom.btnCreateRoom.disabled = true;
 
       try {
+        await syncCommonWalletToProfile();
         const nick = dom.inputNickname.value.trim() || userProfile.nickname;
         await saveUserProfile({ nickname: nick });
 
@@ -1856,6 +1869,7 @@ service cloud.firestore {
       dom.btnJoinRoom.disabled = true;
 
       try {
+        await syncCommonWalletToProfile();
         const nick = dom.inputNickname.value.trim() || userProfile.nickname;
         await saveUserProfile({ nickname: nick });
 
@@ -1871,6 +1885,7 @@ service cloud.firestore {
           const existingIdx = seats.findIndex((s) => s.playerId === currentUser.uid);
           if (existingIdx !== -1) {
             seats[existingIdx].name = nick;
+            if (room.phase === 'BETTING' && !seats[existingIdx].bet) seats[existingIdx].points = userProfile.points;
           } else {
             // Prefer Seat 0 (Left), then Seat 2 (Right), then Seat 1 (Center)
             const order = [0, 2, 1];
@@ -2036,6 +2051,14 @@ service cloud.firestore {
         if (state.phase === 'SETTLEMENT' && state.roundNumber !== lastSettledRoundAudio) {
           lastSettledRoundAudio = state.roundNumber;
           saveUserProfile({ points: mySeat.points, rebuyCount: mySeat.rebuyCount });
+          const sharedUid = localStorage.getItem('sunsunSharedUid');
+          const sharedDelta = Number(mySeat.netChange) || 0;
+          if (sharedUid && sharedDelta !== 0) {
+            const transactionId = `blackjack_${state.roomId}_${state.roundNumber}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 180);
+            recordSharedAward(sharedUid, transactionId, sharedDelta, 'blackjack', {
+              roomId: state.roomId, round: state.roundNumber,
+            }).catch((error) => showToast(`共通残高を更新できません: ${error.message}`));
+          }
 
           if (mySeat.bet > 0) {
             if (mySeat.status === 'BLACKJACK') sound.playWin(true);

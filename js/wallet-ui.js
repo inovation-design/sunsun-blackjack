@@ -1,9 +1,10 @@
-import { observeSharedAccount, signInToSharedAccount, observeSharedBalance } from './shared-wallet.js';
+import { observeSharedAccount, signInToSharedAccount, observeSharedBalance, mountEmailAuthControls } from './shared-wallet.js';
 const balanceEl = document.getElementById('shared-wallet-balance');
 if (balanceEl) {
   let stopBalance;
   const statusEl = document.getElementById('shared-wallet-status');
   const button = document.getElementById('shared-wallet-login');
+  mountEmailAuthControls(button, statusEl);
   observeSharedAccount((account) => {
     if (stopBalance) stopBalance();
     if (!account) { balanceEl.textContent = '未接続'; button.textContent = 'Googleアカウントを接続'; return; }

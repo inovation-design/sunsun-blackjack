@@ -1818,7 +1818,6 @@ service cloud.firestore {
     async function syncCommonWalletToProfile() {
       const sharedUid = localStorage.getItem('sunsunSharedUid');
       if (!sharedUid) throw new Error('先に共通アカウントへログインしてください。');
-      await migrateLegacyBalance(sharedUid, 'migration_blackjack_v1', Math.max(0, Math.floor(legacyBlackjackPoints ?? userProfile.points)), 'blackjack');
       const balance = await readSharedBalanceOnce(sharedUid);
       userProfile.points = Math.max(0, balance);
       dom.lobbyPoints.textContent = userProfile.points.toLocaleString('ja-JP');

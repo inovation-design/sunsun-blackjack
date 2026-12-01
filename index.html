@@ -1855,12 +1855,15 @@ service cloud.firestore {
       if (!currentUser || actionBusy) return;
       actionBusy = true;
       dom.btnCreateRoom.disabled = true;
+      let createStage = '共通残高の同期';
 
       try {
         await syncCommonWalletToProfile();
+        createStage = 'プレイヤー情報の保存';
         const nick = dom.inputNickname.value.trim() || userProfile.nickname;
         await saveUserProfile({ nickname: nick });
 
+        createStage = 'ルーム情報の作成';
         const roomId = generateRoomCode();
         const seats = [createEmptySeat(0), createEmptySeat(1), createEmptySeat(2)];
         // Seat host in Center Seat (index 1) so solo play is naturally centered
@@ -1887,14 +1890,17 @@ service cloud.firestore {
           updatedAt: Date.now()
         };
 
+        createStage = 'Firestoreへのルーム保存';
         await setDoc(getRoomRef(roomId), initialRoom);
+        createStage = 'ルーム画面の接続';
         subscribeToRoom(roomId);
         showToast(`ルーム ${roomId} を作成しました！`);
       } catch (err) {
-        console.error('Create room error:', err);
-        showToast(err?.code === 'permission-denied'
-          ? 'ルーム作成が拒否されました。Firestoreルールを確認してください。'
-          : `ルーム作成に失敗しました: ${err?.code || err?.message || '通信状態を確認してください'}`);
+        console.error('Create room error at', createStage, err);
+        const detail = [err?.code, err?.message].filter(Boolean).join(' — ') || String(err);
+        showToast(`ルーム作成失敗（${createStage}）: ${detail}`, 6500);
+        dom.lobbyAuthStatus.textContent = `作成エラー（${createStage}）: ${detail}`;
+        dom.lobbyAuthStatus.className = 'text-xs text-rose-400 mt-1';
       } finally {
         actionBusy = false;
         dom.btnCreateRoom.disabled = false;

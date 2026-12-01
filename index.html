@@ -1892,7 +1892,9 @@ service cloud.firestore {
         showToast(`ルーム ${roomId} を作成しました！`);
       } catch (err) {
         console.error('Create room error:', err);
-        showToast('ルーム作成に失敗しました');
+        showToast(err?.code === 'permission-denied'
+          ? 'ルーム作成が拒否されました。Firestoreルールを確認してください。'
+          : `ルーム作成に失敗しました: ${err?.code || err?.message || '通信状態を確認してください'}`);
       } finally {
         actionBusy = false;
         dom.btnCreateRoom.disabled = false;
